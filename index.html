@@ -20,6 +20,8 @@
       --green-soft: rgba(35, 165, 90, 0.16);
       --red: #da373c;
       --red-soft: rgba(218, 55, 60, 0.16);
+      --gold: #f0b232;
+      --gold-soft: rgba(240, 178, 50, 0.15);
       --radius: 10px;
     }
 
@@ -202,6 +204,7 @@
     .c-green { color: #4ade80; }
     .c-red { color: #f87171; }
     .c-accent { color: #818cf8; }
+    .c-gold { color: var(--gold); }
 
     .main-grid {
       display: grid;
@@ -231,6 +234,54 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .stash-card {
+      background: linear-gradient(135deg, rgba(240, 178, 50, 0.1), rgba(30, 31, 34, 0.95));
+      border: 1px solid rgba(240, 178, 50, 0.4);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .stash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .stash-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stash-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stash-amount {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .stash-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
     }
 
     .month-bar {
@@ -615,19 +666,19 @@
   <main class="container">
     <section class="hud-grid">
       <div class="hud-card">
-        <div class="hud-title">Всего накоплено</div>
+        <div class="hud-title">Всего капитала</div>
         <div id="hudTotalCapital" class="hud-value c-accent">0</div>
-        <div class="hud-sub">Кошелёк + активные квесты</div>
+        <div class="hud-sub">Свободные + заначка + квесты</div>
       </div>
       <div class="hud-card">
         <div class="hud-title">Свободный баланс</div>
         <div id="hudFreeBalance" class="hud-value">0</div>
-        <div class="hud-sub">Доступно для трат и вкидов</div>
+        <div class="hud-sub">На руках для трат и вкидов</div>
       </div>
       <div class="hud-card">
-        <div class="hud-title">Отложено за месяц</div>
-        <div id="hudMonthSaved" class="hud-value c-green">0</div>
-        <div id="hudMonthSub" class="hud-sub">Доход минус траты</div>
+        <div class="hud-title">Заначка (без цели)</div>
+        <div id="hudStashBalance" class="hud-value c-gold">0</div>
+        <div class="hud-sub">Отложено про запас</div>
       </div>
       <div class="hud-card">
         <div class="hud-title">Активных квестов</div>
@@ -639,9 +690,20 @@
     <div class="main-grid">
       <section class="panel">
         <div class="panel-head">
-          <h2 class="panel-title">🎯 Квесты (Цели)</h2>
+          <h2 class="panel-title">🎯 Накопления и квесты</h2>
           <button id="openGoalModalBtn2" class="btn-secondary">+ Новый</button>
         </div>
+
+        <div class="stash-card">
+          <div class="stash-top">
+            <div class="stash-title">🏦 Заначка</div>
+            <span class="stash-badge">Без цели</span>
+          </div>
+          <div id="stashCardAmount" class="stash-amount">0</div>
+          <div class="stash-sub">Просто отложенные деньги на будущее — отдельно от свободного кошелька и квестов.</div>
+          <div id="stashCardActions" class="quest-actions"></div>
+        </div>
+
         <div id="questsList" class="quest-list"></div>
       </section>
 
@@ -748,7 +810,7 @@
   <div id="allocModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <h3 id="allocModalTitle" class="modal-title">Управление квестом</h3>
+        <h3 id="allocModalTitle" class="modal-title">Управление</h3>
         <button class="btn-secondary" data-close="allocModal">✕</button>
       </div>
       <form id="allocForm">
@@ -768,18 +830,20 @@
   <script>
     const STORAGE_TX_KEY = "questfinance_transactions_v1";
     const STORAGE_GOALS_KEY = "questfinance_goals_v1";
+    const STORAGE_STASH_KEY = "questfinance_stash_v1";
 
     const EXPENSE_CATEGORIES = ["Еда", "Транспорт", "Игры/Досуг", "Шмотки/Техника", "Дом/Быт", "Другое"];
     const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарок", "Другое"];
 
     let transactions = [];
     let goals = [];
+    let stashAmount = 0;
     let selectedMonth = new Date();
     selectedMonth.setDate(1);
 
     let txType = "expense";
     let txCategory = EXPENSE_CATEGORIES[0];
-    let allocState = { goalId: null, mode: "deposit" };
+    let allocState = { target: "goal", goalId: null, mode: "deposit" };
 
     const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -805,21 +869,25 @@
     function saveLocal() {
       localStorage.setItem(STORAGE_TX_KEY, JSON.stringify(transactions));
       localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(goals));
+      localStorage.setItem(STORAGE_STASH_KEY, String(stashAmount));
     }
 
     function loadAllData() {
       try {
         transactions = JSON.parse(localStorage.getItem(STORAGE_TX_KEY) || "[]");
         goals = JSON.parse(localStorage.getItem(STORAGE_GOALS_KEY) || "[]");
+        stashAmount = Number(localStorage.getItem(STORAGE_STASH_KEY)) || 0;
       } catch {
         transactions = [];
         goals = [];
+        stashAmount = 0;
       }
       renderAll();
     }
 
     function renderAll() {
       renderHUD();
+      renderStash();
       renderQuests();
       renderMonthStats();
     }
@@ -837,28 +905,27 @@
       const savedInActiveGoals = activeGoals.reduce((acc, g) => acc + Number(g.saved_amount), 0);
 
       const totalCapital = totalIncome - totalExpense;
-      const freeBalance = totalCapital - savedInActiveGoals;
-
-      const curKey = monthKey(selectedMonth);
-      const monthTxs = transactions.filter((t) => String(t.date).startsWith(curKey));
-      const mInc = monthTxs.filter((t) => t.type === "income").reduce((a, b) => a + Number(b.amount), 0);
-      const mExp = monthTxs.filter((t) => t.type === "expense").reduce((a, b) => a + Number(b.amount), 0);
-      const mProfit = mInc - mExp;
+      const freeBalance = totalCapital - savedInActiveGoals - stashAmount;
 
       document.getElementById("hudTotalCapital").textContent = fmt(totalCapital);
+
       const freeEl = document.getElementById("hudFreeBalance");
       freeEl.textContent = fmt(freeBalance);
       freeEl.className = "hud-value " + (freeBalance < 0 ? "c-red" : "");
 
-      const savedEl = document.getElementById("hudMonthSaved");
-      savedEl.textContent = (mProfit >= 0 ? "+" : "") + fmt(mProfit);
-      savedEl.className = "hud-value " + (mProfit >= 0 ? "c-green" : "c-red");
-
-      const monthName = selectedMonth.toLocaleDateString("ru-RU", { month: "long" });
-      document.getElementById("hudMonthSub").textContent = `За ${monthName}`;
+      document.getElementById("hudStashBalance").textContent = fmt(stashAmount);
 
       document.getElementById("hudActiveQuests").textContent = activeGoals.length;
       document.getElementById("hudQuestsProgress").textContent = `В целях: ${fmt(savedInActiveGoals)}`;
+    }
+
+    function renderStash() {
+      document.getElementById("stashCardAmount").textContent = fmt(stashAmount);
+      const actionsEl = document.getElementById("stashCardActions");
+      actionsEl.innerHTML = `
+        <button class="btn-green" onclick="openStashAlloc('deposit')">+ Вкинуть</button>
+        ${stashAmount > 0 ? `<button class="btn-secondary" onclick="openStashAlloc('withdraw')">- Вернуть в баланс</button>` : ""}
+      `;
     }
 
     function renderQuests() {
@@ -971,13 +1038,11 @@
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       selectedMonth.setMonth(selectedMonth.getMonth() - 1);
-      renderHUD();
       renderMonthStats();
     });
 
     document.getElementById("nextMonthBtn").addEventListener("click", () => {
       selectedMonth.setMonth(selectedMonth.getMonth() + 1);
-      renderHUD();
       renderMonthStats();
     });
 
@@ -1087,10 +1152,23 @@
       renderAll();
     });
 
+    window.openStashAlloc = (mode) => {
+      allocState = { target: "stash", goalId: null, mode };
+      document.getElementById("allocForm").reset();
+      document.getElementById("allocModalTitle").textContent =
+        mode === "deposit" ? "Вкинуть в заначку" : "Вернуть из заначки";
+      document.getElementById("allocHint").textContent =
+        mode === "deposit"
+          ? `Сейчас в заначке: ${fmt(stashAmount)} (деньги перенесутся из свободного баланса)`
+          : `Доступно для возврата в свободный баланс: ${fmt(stashAmount)}`;
+      openModal("allocModal");
+      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
+    };
+
     window.openAlloc = (goalId, mode) => {
       const goal = goals.find((g) => g.id === goalId);
       if (!goal) return;
-      allocState = { goalId, mode };
+      allocState = { target: "goal", goalId, mode };
       document.getElementById("allocForm").reset();
       document.getElementById("allocModalTitle").textContent =
         mode === "deposit" ? `Вкинуть в «${goal.title}»` : `Вернуть из «${goal.title}»`;
@@ -1107,18 +1185,30 @@
       const amount = Number(document.getElementById("allocAmount").value);
       if (!amount || amount <= 0) return;
 
-      const goal = goals.find((g) => g.id === allocState.goalId);
-      if (!goal) return;
-
-      const currentSaved = Number(goal.saved_amount) || 0;
-      if (allocState.mode === "deposit") {
-        goal.saved_amount = currentSaved + amount;
-      } else {
-        if (amount > currentSaved) {
-          alert("Нельзя вернуть больше, чем уже лежит в квесте.");
-          return;
+      if (allocState.target === "stash") {
+        if (allocState.mode === "deposit") {
+          stashAmount += amount;
+        } else {
+          if (amount > stashAmount) {
+            alert("Нельзя вернуть больше, чем лежит в заначке.");
+            return;
+          }
+          stashAmount -= amount;
         }
-        goal.saved_amount = currentSaved - amount;
+      } else {
+        const goal = goals.find((g) => g.id === allocState.goalId);
+        if (!goal) return;
+
+        const currentSaved = Number(goal.saved_amount) || 0;
+        if (allocState.mode === "deposit") {
+          goal.saved_amount = currentSaved + amount;
+        } else {
+          if (amount > currentSaved) {
+            alert("Нельзя вернуть больше, чем уже лежит в квесте.");
+            return;
+          }
+          goal.saved_amount = currentSaved - amount;
+        }
       }
 
       saveLocal();
