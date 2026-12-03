@@ -689,7 +689,7 @@
       <span>QuestFinance</span>
     </div>
     <div class="topbar-actions">
-      <button id="openGoalModalBtn" class="btn-secondary">+ Квест</button>
+      <button id="openGoalModalBtn" type="button" class="btn-secondary">+ Квест</button>
     </div>
   </header>
 
@@ -698,7 +698,7 @@
       <div class="hud-card">
         <div class="hud-title">Всего капитала</div>
         <div id="hudTotalCapital" class="hud-value c-accent">0</div>
-        <div class="hud-sub">Свободные + заначка + квесты</div>
+        <div class="hud-sub">Свободные + накопленные + квесты</div>
       </div>
       <div class="hud-card">
         <div class="hud-title">Свободный баланс</div>
@@ -706,9 +706,9 @@
         <div class="hud-sub">На руках для трат и вкидов</div>
       </div>
       <div class="hud-card">
-        <div class="hud-title">Заначка (без цели)</div>
+        <div class="hud-title">Накопленные</div>
         <div id="hudStashBalance" class="hud-value c-gold">0</div>
-        <div class="hud-sub">Отложено про запас</div>
+        <div class="hud-sub">Отложено без конкретной цели</div>
       </div>
       <div class="hud-card">
         <div class="hud-title">Активных квестов</div>
@@ -721,12 +721,12 @@
       <section class="panel">
         <div class="panel-head">
           <h2 class="panel-title">🎯 Накопления и квесты</h2>
-          <button id="openGoalModalBtn2" class="btn-secondary">+ Новый</button>
+          <button id="openGoalModalBtn2" type="button" class="btn-secondary">+ Новый</button>
         </div>
 
         <div class="stash-card">
           <div class="stash-top">
-            <div class="stash-title">🏦 Заначка</div>
+            <div class="stash-title">🏦 Накопленные</div>
             <span class="stash-badge">Без цели</span>
           </div>
           <div id="stashCardAmount" class="stash-amount">0</div>
@@ -743,9 +743,9 @@
         </div>
 
         <div class="month-bar">
-          <button id="prevMonthBtn" class="btn-secondary">◀</button>
+          <button id="prevMonthBtn" type="button" class="btn-secondary">◀</button>
           <span id="currentMonthLabel" class="month-label">Декабрь 2026</span>
-          <button id="nextMonthBtn" class="btn-secondary">▶</button>
+          <button id="nextMonthBtn" type="button" class="btn-secondary">▶</button>
         </div>
 
         <div class="month-summary">
@@ -772,13 +772,13 @@
     </div>
   </main>
 
-  <button id="openTxModalBtn" class="fab" title="Добавить доход или трату">+</button>
+  <button id="openTxModalBtn" type="button" class="fab" title="Добавить доход или трату">+</button>
 
   <div id="txModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
         <h3 class="modal-title">Новая запись</h3>
-        <button class="btn-secondary" data-close="txModal">✕</button>
+        <button type="button" class="btn-secondary" data-close="txModal">✕</button>
       </div>
       <form id="txForm">
         <div class="seg-switch">
@@ -818,7 +818,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 class="modal-title">Новый финансовый квест</h3>
-        <button class="btn-secondary" data-close="goalModal">✕</button>
+        <button type="button" class="btn-secondary" data-close="goalModal">✕</button>
       </div>
       <form id="goalForm">
         <div class="form-group">
@@ -845,7 +845,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="allocModalTitle" class="modal-title">Управление</h3>
-        <button class="btn-secondary" data-close="allocModal">✕</button>
+        <button type="button" class="btn-secondary" data-close="allocModal">✕</button>
       </div>
       <form id="allocForm">
         <p id="allocHint" class="modal-hint"></p>
@@ -969,8 +969,8 @@
       document.getElementById("stashCardAmount").textContent = fmt(stashAmount);
       const actionsEl = document.getElementById("stashCardActions");
       actionsEl.innerHTML = `
-        <button class="btn-green" onclick="openStashAlloc('deposit')">+ Вкинуть</button>
-        ${stashAmount > 0 ? `<button class="btn-secondary" onclick="openStashAlloc('withdraw')">- Вернуть в баланс</button>` : ""}
+        <button type="button" class="btn-green" data-action="stash-deposit">+ Вкинуть</button>
+        ${stashAmount > 0 ? `<button type="button" class="btn-secondary" data-action="stash-withdraw">- Вернуть в баланс</button>` : ""}
       `;
     }
 
@@ -1008,10 +1008,10 @@
               <span>Осталось: <b>${fmt(left)}</b></span>
             </div>
             <div class="quest-actions">
-              <button class="btn-green" onclick="openAlloc('${g.id}', 'deposit')">+ Вкинуть</button>
-              ${saved > 0 ? `<button class="btn-secondary" onclick="openAlloc('${g.id}', 'withdraw')">- Вернуть</button>` : ""}
-              ${isReady ? `<button class="btn-primary" onclick="completeQuest('${g.id}')">Завершить квест</button>` : ""}
-              <button class="del-btn" style="margin-left:auto;" title="Удалить квест" onclick="deleteQuest('${g.id}')">🗑</button>
+              <button type="button" class="btn-green" data-action="goal-deposit" data-id="${escapeHtml(g.id)}">+ Вкинуть</button>
+              ${saved > 0 ? `<button type="button" class="btn-secondary" data-action="goal-withdraw" data-id="${escapeHtml(g.id)}">- Вернуть</button>` : ""}
+              ${isReady ? `<button type="button" class="btn-primary" data-action="goal-complete" data-id="${escapeHtml(g.id)}">Завершить квест</button>` : ""}
+              <button type="button" class="del-btn" style="margin-left:auto;" title="Удалить квест" data-action="goal-delete" data-id="${escapeHtml(g.id)}">🗑</button>
             </div>
           </div>
         `;
@@ -1078,7 +1078,7 @@
               </div>
               <div class="tx-right">
                 <span class="tx-amount ${isInc ? "c-green" : "c-red"}">${isInc ? "+" : "-"}${fmt(t.amount)}</span>
-                <button class="del-btn" title="Удалить" onclick="deleteTx('${t.id}')">✕</button>
+                <button type="button" class="del-btn" title="Удалить" data-action="tx-delete" data-id="${escapeHtml(t.id)}">✕</button>
               </div>
             </div>
           `;
@@ -1125,14 +1125,16 @@
     function renderCategoryChips() {
       const list = txType === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
       categoryChips.innerHTML = list.map((cat) => `
-        <button type="button" class="chip ${cat === txCategory ? "active" : ""}" onclick="pickCategory('${cat}')">${cat}</button>
+        <button type="button" class="chip ${cat === txCategory ? "active" : ""}" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
       `).join("");
     }
 
-    window.pickCategory = (cat) => {
-      txCategory = cat;
+    categoryChips.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-category]");
+      if (!chip) return;
+      txCategory = chip.dataset.category;
       renderCategoryChips();
-    };
+    });
 
     typeExpenseBtn.addEventListener("click", () => setTxType("expense"));
     typeIncomeBtn.addEventListener("click", () => setTxType("income"));
@@ -1167,5 +1169,157 @@
       renderAll();
     });
 
-    window.deleteTx = (id) => {
-      transactions = transactions
+    const openGoalHandler = () => {
+      document.getElementById("goalForm").reset();
+      openModal("goalModal");
+      setTimeout(() => document.getElementById("goalTitle").focus(), 50);
+    };
+
+    document.getElementById("openGoalModalBtn").addEventListener("click", openGoalHandler);
+    document.getElementById("openGoalModalBtn2").addEventListener("click", openGoalHandler);
+
+    document.getElementById("goalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("goalTitle").value.trim();
+      const target_amount = Number(document.getElementById("goalTarget").value);
+      const url = sanitizeUrl(document.getElementById("goalUrl").value);
+      if (!title || target_amount <= 0) return;
+
+      goals.push({
+        id: makeId(),
+        title,
+        target_amount,
+        saved_amount: 0,
+        url: url || null,
+        is_completed: false,
+        created_at: Date.now()
+      });
+
+      saveLocal();
+      closeModal("goalModal");
+      renderAll();
+    });
+
+    function openStashAlloc(mode) {
+      allocState = { target: "stash", goalId: null, mode };
+      document.getElementById("allocForm").reset();
+      document.getElementById("allocModalTitle").textContent =
+        mode === "deposit" ? "Вкинуть в накопленные" : "Вернуть из накопленных";
+      document.getElementById("allocHint").textContent =
+        mode === "deposit"
+          ? `Сейчас в накопленных: ${fmt(stashAmount)} (деньги перенесутся из свободного баланса)`
+          : `Доступно для возврата в свободный баланс: ${fmt(stashAmount)}`;
+      openModal("allocModal");
+      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
+    }
+
+    function openAlloc(goalId, mode) {
+      const goal = goals.find((g) => g.id === goalId);
+      if (!goal) return;
+      allocState = { target: "goal", goalId, mode };
+      document.getElementById("allocForm").reset();
+      document.getElementById("allocModalTitle").textContent =
+        mode === "deposit" ? `Вкинуть в «${goal.title}»` : `Вернуть из «${goal.title}»`;
+      document.getElementById("allocHint").textContent =
+        mode === "deposit"
+          ? `Сейчас в квесте: ${fmt(goal.saved_amount)} из ${fmt(goal.target_amount)}`
+          : `Доступно для возврата в свободный баланс: ${fmt(goal.saved_amount)}`;
+      openModal("allocModal");
+      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
+    }
+
+    document.getElementById("allocForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("allocAmount").value);
+      if (!amount || amount <= 0) return;
+
+      if (allocState.target === "stash") {
+        if (allocState.mode === "deposit") {
+          stashAmount += amount;
+        } else {
+          if (amount > stashAmount) {
+            alert("Нельзя вернуть больше, чем лежит в накопленных.");
+            return;
+          }
+          stashAmount -= amount;
+        }
+      } else {
+        const goal = goals.find((g) => g.id === allocState.goalId);
+        if (!goal) return;
+
+        const currentSaved = Number(goal.saved_amount) || 0;
+        if (allocState.mode === "deposit") {
+          goal.saved_amount = currentSaved + amount;
+        } else {
+          if (amount > currentSaved) {
+            alert("Нельзя вернуть больше, чем уже лежит в квесте.");
+            return;
+          }
+          goal.saved_amount = currentSaved - amount;
+        }
+      }
+
+      saveLocal();
+      closeModal("allocModal");
+      renderAll();
+    });
+
+    function completeQuest(goalId) {
+      const goal = goals.find((g) => g.id === goalId);
+      if (!goal) return;
+
+      const spentAmount = Number(goal.saved_amount) || Number(goal.target_amount);
+      transactions.unshift({
+        id: makeId(),
+        type: "expense",
+        amount: spentAmount,
+        category: "Шмотки/Техника",
+        note: `Выполнен квест: ${goal.title}`,
+        date: todayISO(),
+        created_at: Date.now()
+      });
+
+      goal.is_completed = true;
+      saveLocal();
+      renderAll();
+    }
+
+    function deleteQuest(goalId) {
+      goals = goals.filter((g) => g.id !== goalId);
+      saveLocal();
+      renderAll();
+    }
+
+    function deleteTx(id) {
+      transactions = transactions.filter((t) => t.id !== id);
+      saveLocal();
+      renderAll();
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === "stash-deposit") openStashAlloc("deposit");
+      else if (action === "stash-withdraw") openStashAlloc("withdraw");
+      else if (action === "goal-deposit" && id) openAlloc(id, "deposit");
+      else if (action === "goal-withdraw" && id) openAlloc(id, "withdraw");
+      else if (action === "goal-complete" && id) completeQuest(id);
+      else if (action === "goal-delete" && id) deleteQuest(id);
+      else if (action === "tx-delete" && id) deleteTx(id);
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
