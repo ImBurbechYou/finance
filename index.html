@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuestFinance // Discord Vault</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-app: #1e1f22;
@@ -59,49 +58,6 @@
       cursor: not-allowed;
     }
 
-    .auth-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .auth-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: rgba(88, 101, 242, 0.15);
-      padding: 4px 8px;
-      border-radius: 6px;
-      margin-bottom: 12px;
-    }
-
-    .auth-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .auth-sub {
-      color: var(--text-muted);
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
     .field-label {
       display: block;
       font-size: 12px;
@@ -128,12 +84,11 @@
     }
 
     .btn-primary {
-      width: 100%;
       background: var(--accent);
       color: #fff;
       font-weight: 600;
-      font-size: 15px;
-      padding: 11px 16px;
+      font-size: 14px;
+      padding: 10px 16px;
       border-radius: 8px;
     }
 
@@ -166,13 +121,6 @@
 
     .btn-green:hover:not(:disabled) {
       filter: brightness(1.08);
-    }
-
-    .error-text {
-      color: #f87171;
-      font-size: 13px;
-      margin-top: 10px;
-      min-height: 18px;
     }
 
     .topbar {
@@ -559,6 +507,12 @@
       font-weight: 700;
     }
 
+    .modal-hint {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
     .seg-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -623,10 +577,6 @@
       margin-top: 16px;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
     @media (max-width: 900px) {
       .hud-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -652,102 +602,85 @@
 </head>
 <body>
 
-  <div id="authScreen" class="auth-wrap">
-    <form id="loginForm" class="auth-card">
-      <div class="auth-badge">Private Vault</div>
-      <h1 class="auth-title">Вход в QuestFinance</h1>
-      <p class="auth-sub">Введи пароль, чтобы открыть свои финансы и квесты.</p>
-      <div class="form-group">
-        <label class="field-label" for="passwordInput">Пароль</label>
-        <input id="passwordInput" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required />
-      </div>
-      <button id="loginBtn" type="submit" class="btn-primary">Войти</button>
-      <div id="authError" class="error-text"></div>
-    </form>
-  </div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>QuestFinance</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="openGoalModalBtn" class="btn-secondary">+ Квест</button>
+    </div>
+  </header>
 
-  <div id="appScreen" class="hidden">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span>QuestFinance</span>
+  <main class="container">
+    <section class="hud-grid">
+      <div class="hud-card">
+        <div class="hud-title">Всего накоплено</div>
+        <div id="hudTotalCapital" class="hud-value c-accent">0</div>
+        <div class="hud-sub">Кошелёк + активные квесты</div>
       </div>
-      <div class="topbar-actions">
-        <button id="openGoalModalBtn" class="btn-secondary">+ Квест</button>
-        <button id="logoutBtn" class="btn-secondary">Выйти</button>
+      <div class="hud-card">
+        <div class="hud-title">Свободный баланс</div>
+        <div id="hudFreeBalance" class="hud-value">0</div>
+        <div class="hud-sub">Доступно для трат и вкидов</div>
       </div>
-    </header>
+      <div class="hud-card">
+        <div class="hud-title">Отложено за месяц</div>
+        <div id="hudMonthSaved" class="hud-value c-green">0</div>
+        <div id="hudMonthSub" class="hud-sub">Доход минус траты</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-title">Активных квестов</div>
+        <div id="hudActiveQuests" class="hud-value">0</div>
+        <div id="hudQuestsProgress" class="hud-sub">В целях: 0</div>
+      </div>
+    </section>
 
-    <main class="container">
-      <section class="hud-grid">
-        <div class="hud-card">
-          <div class="hud-title">Всего накоплено</div>
-          <div id="hudTotalCapital" class="hud-value c-accent">0</div>
-          <div class="hud-sub">Кошелёк + активные квесты</div>
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🎯 Квесты (Цели)</h2>
+          <button id="openGoalModalBtn2" class="btn-secondary">+ Новый</button>
         </div>
-        <div class="hud-card">
-          <div class="hud-title">Свободный баланс</div>
-          <div id="hudFreeBalance" class="hud-value">0</div>
-          <div class="hud-sub">Доступно для трат и вкидов</div>
-        </div>
-        <div class="hud-card">
-          <div class="hud-title">Отложено за месяц</div>
-          <div id="hudMonthSaved" class="hud-value c-green">0</div>
-          <div id="hudMonthSub" class="hud-sub">Доход минус траты</div>
-        </div>
-        <div class="hud-card">
-          <div class="hud-title">Активных квестов</div>
-          <div id="hudActiveQuests" class="hud-value">0</div>
-          <div id="hudQuestsProgress" class="hud-sub">В целях: 0</div>
-        </div>
+        <div id="questsList" class="quest-list"></div>
       </section>
 
-      <div class="main-grid">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">🎯 Квесты (Цели)</h2>
-            <button id="openGoalModalBtn2" class="btn-secondary">+ Новый</button>
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">📊 Статистика месяца</h2>
+        </div>
+
+        <div class="month-bar">
+          <button id="prevMonthBtn" class="btn-secondary">◀</button>
+          <span id="currentMonthLabel" class="month-label">Декабрь 2026</span>
+          <button id="nextMonthBtn" class="btn-secondary">▶</button>
+        </div>
+
+        <div class="month-summary">
+          <div class="mini-stat">
+            <div class="mini-stat-label">Доход</div>
+            <div id="monthIncome" class="mini-stat-val c-green">+0</div>
           </div>
-          <div id="questsList" class="quest-list"></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">📊 Статистика месяца</h2>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Траты</div>
+            <div id="monthExpense" class="mini-stat-val c-red">-0</div>
           </div>
-
-          <div class="month-bar">
-            <button id="prevMonthBtn" class="btn-secondary">◀</button>
-            <span id="currentMonthLabel" class="month-label">Декабрь 2026</span>
-            <button id="nextMonthBtn" class="btn-secondary">▶</button>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Профит</div>
+            <div id="monthProfit" class="mini-stat-val">0</div>
           </div>
+        </div>
 
-          <div class="month-summary">
-            <div class="mini-stat">
-              <div class="mini-stat-label">Доход</div>
-              <div id="monthIncome" class="mini-stat-val c-green">+0</div>
-            </div>
-            <div class="mini-stat">
-              <div class="mini-stat-label">Траты</div>
-              <div id="monthExpense" class="mini-stat-val c-red">-0</div>
-            </div>
-            <div class="mini-stat">
-              <div class="mini-stat-label">Профит</div>
-              <div id="monthProfit" class="mini-stat-val">0</div>
-            </div>
-          </div>
+        <div class="field-label">Куда ушли деньги за месяц</div>
+        <div id="categoryBars" class="cat-list"></div>
 
-          <div class="field-label">Куда ушли деньги за месяц</div>
-          <div id="categoryBars" class="cat-list"></div>
+        <div class="field-label">Операции за месяц</div>
+        <div id="txList" class="tx-list"></div>
+      </section>
+    </div>
+  </main>
 
-          <div class="field-label">Операции за месяц</div>
-          <div id="txList" class="tx-list"></div>
-        </section>
-      </div>
-    </main>
-
-    <button id="openTxModalBtn" class="fab" title="Добавить доход или трату">+</button>
-  </div>
+  <button id="openTxModalBtn" class="fab" title="Добавить доход или трату">+</button>
 
   <div id="txModal" class="modal-backdrop">
     <div class="modal">
@@ -783,7 +716,7 @@
 
         <div class="modal-footer">
           <button type="button" class="btn-secondary" data-close="txModal">Отмена</button>
-          <button type="submit" id="saveTxBtn" class="btn-primary" style="width:auto;">Сохранить</button>
+          <button type="submit" id="saveTxBtn" class="btn-primary">Сохранить</button>
         </div>
       </form>
     </div>
@@ -806,7 +739,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" data-close="goalModal">Отмена</button>
-          <button type="submit" id="saveGoalBtn" class="btn-primary" style="width:auto;">Создать</button>
+          <button type="submit" id="saveGoalBtn" class="btn-primary">Создать</button>
         </div>
       </form>
     </div>
@@ -819,7 +752,7 @@
         <button class="btn-secondary" data-close="allocModal">✕</button>
       </div>
       <form id="allocForm">
-        <p id="allocHint" class="auth-sub" style="margin-bottom:14px;"></p>
+        <p id="allocHint" class="modal-hint"></p>
         <div class="form-group">
           <label class="field-label" for="allocAmount">Сумма</label>
           <input id="allocAmount" type="number" step="any" min="0.01" class="input" required />
@@ -833,11 +766,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://qqiosvpnzhcoqpkjsekx.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_vCn1xfulWopbt6jp-2huuQ_M25yonSd";
-    const HIDDEN_USER_EMAIL = "dr3peper6@gmail.com";
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const STORAGE_TX_KEY = "questfinance_transactions_v1";
+    const STORAGE_GOALS_KEY = "questfinance_goals_v1";
 
     const EXPENSE_CATEGORIES = ["Еда", "Транспорт", "Игры/Досуг", "Шмотки/Техника", "Дом/Быт", "Другое"];
     const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарок", "Другое"];
@@ -850,6 +780,8 @@
     let txType = "expense";
     let txCategory = EXPENSE_CATEGORIES[0];
     let allocState = { goalId: null, mode: "deposit" };
+
+    const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
     const fmt = (n) => {
       const num = Number(n) || 0;
@@ -870,58 +802,19 @@
       return `${y}-${m}-${day}`;
     };
 
-    const authScreen = document.getElementById("authScreen");
-    const appScreen = document.getElementById("appScreen");
-    const authError = document.getElementById("authError");
+    function saveLocal() {
+      localStorage.setItem(STORAGE_TX_KEY, JSON.stringify(transactions));
+      localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(goals));
+    }
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      authError.textContent = "";
-      const btn = document.getElementById("loginBtn");
-      const password = document.getElementById("passwordInput").value;
-      btn.disabled = true;
-      btn.textContent = "Входим...";
-
-      const { error } = await sb.auth.signInWithPassword({
-        email: HIDDEN_USER_EMAIL,
-        password
-      });
-
-      btn.disabled = false;
-      btn.textContent = "Войти";
-
-      if (error) {
-        authError.textContent = "Неверный пароль или ошибка входа.";
+    function loadAllData() {
+      try {
+        transactions = JSON.parse(localStorage.getItem(STORAGE_TX_KEY) || "[]");
+        goals = JSON.parse(localStorage.getItem(STORAGE_GOALS_KEY) || "[]");
+      } catch {
+        transactions = [];
+        goals = [];
       }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await sb.auth.signOut();
-    });
-
-    sb.auth.onAuthStateChange(async (_event, session) => {
-      if (session) {
-        authScreen.classList.add("hidden");
-        appScreen.classList.remove("hidden");
-        await loadAllData();
-      } else {
-        appScreen.classList.add("hidden");
-        authScreen.classList.remove("hidden");
-        document.getElementById("passwordInput").value = "";
-      }
-    });
-
-    async function loadAllData() {
-      const [txRes, goalsRes] = await Promise.all([
-        sb.from("transactions").select("*").order("date", { ascending: false }).order("created_at", { ascending: false }),
-        sb.from("goals").select("*").order("created_at", { ascending: true })
-      ]);
-
-      if (txRes.error) console.error(txRes.error);
-      if (goalsRes.error) console.error(goalsRes.error);
-
-      transactions = txRes.data || [];
-      goals = goalsRes.data || [];
       renderAll();
     }
 
@@ -1000,7 +893,7 @@
             <div class="quest-actions">
               <button class="btn-green" onclick="openAlloc('${g.id}', 'deposit')">+ Вкинуть</button>
               ${saved > 0 ? `<button class="btn-secondary" onclick="openAlloc('${g.id}', 'withdraw')">- Вернуть</button>` : ""}
-              ${isReady ? `<button class="btn-primary" style="width:auto;" onclick="completeQuest('${g.id}')">Завершить квест</button>` : ""}
+              ${isReady ? `<button class="btn-primary" onclick="completeQuest('${g.id}')">Завершить квест</button>` : ""}
               <button class="del-btn" style="margin-left:auto;" title="Удалить квест" onclick="deleteQuest('${g.id}')">🗑</button>
             </div>
           </div>
@@ -1013,7 +906,9 @@
       document.getElementById("currentMonthLabel").textContent = label;
 
       const curKey = monthKey(selectedMonth);
-      const monthTxs = transactions.filter((t) => String(t.date).startsWith(curKey));
+      const monthTxs = transactions
+        .filter((t) => String(t.date).startsWith(curKey))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created_at || 0) - (a.created_at || 0));
 
       const inc = monthTxs.filter((t) => t.type === "income").reduce((a, b) => a + Number(b.amount), 0);
       const exp = monthTxs.filter((t) => t.type === "expense").reduce((a, b) => a + Number(b.amount), 0);
@@ -1135,36 +1030,32 @@
       setTimeout(() => document.getElementById("txAmount").focus(), 50);
     });
 
-    document.getElementById("txForm").addEventListener("submit", async (e) => {
+    document.getElementById("txForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const amount = Number(document.getElementById("txAmount").value);
       const note = document.getElementById("txNote").value.trim();
       const date = document.getElementById("txDate").value;
       if (!amount || amount <= 0) return;
 
-      const btn = document.getElementById("saveTxBtn");
-      btn.disabled = true;
-
-      const { error } = await sb.from("transactions").insert({
+      transactions.unshift({
+        id: makeId(),
         type: txType,
         amount,
         category: txCategory,
         note: note || null,
-        date
+        date,
+        created_at: Date.now()
       });
 
-      btn.disabled = false;
-      if (!error) {
-        closeModal("txModal");
-        await loadAllData();
-      } else {
-        alert("Ошибка сохранения: " + error.message);
-      }
+      saveLocal();
+      closeModal("txModal");
+      renderAll();
     });
 
-    window.deleteTx = async (id) => {
-      const { error } = await sb.from("transactions").delete().eq("id", id);
-      if (!error) await loadAllData();
+    window.deleteTx = (id) => {
+      transactions = transactions.filter((t) => t.id !== id);
+      saveLocal();
+      renderAll();
     };
 
     const openGoalHandler = () => {
@@ -1176,29 +1067,24 @@
     document.getElementById("openGoalModalBtn").addEventListener("click", openGoalHandler);
     document.getElementById("openGoalModalBtn2").addEventListener("click", openGoalHandler);
 
-    document.getElementById("goalForm").addEventListener("submit", async (e) => {
+    document.getElementById("goalForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const title = document.getElementById("goalTitle").value.trim();
       const target_amount = Number(document.getElementById("goalTarget").value);
       if (!title || target_amount <= 0) return;
 
-      const btn = document.getElementById("saveGoalBtn");
-      btn.disabled = true;
-
-      const { error } = await sb.from("goals").insert({
+      goals.push({
+        id: makeId(),
         title,
         target_amount,
         saved_amount: 0,
-        is_completed: false
+        is_completed: false,
+        created_at: Date.now()
       });
 
-      btn.disabled = false;
-      if (!error) {
-        closeModal("goalModal");
-        await loadAllData();
-      } else {
-        alert("Ошибка создания квеста: " + error.message);
-      }
+      saveLocal();
+      closeModal("goalModal");
+      renderAll();
     });
 
     window.openAlloc = (goalId, mode) => {
@@ -1216,7 +1102,7 @@
       setTimeout(() => document.getElementById("allocAmount").focus(), 50);
     };
 
-    document.getElementById("allocForm").addEventListener("submit", async (e) => {
+    document.getElementById("allocForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const amount = Number(document.getElementById("allocAmount").value);
       if (!amount || amount <= 0) return;
@@ -1225,66 +1111,45 @@
       if (!goal) return;
 
       const currentSaved = Number(goal.saved_amount) || 0;
-      let nextSaved = currentSaved;
-
       if (allocState.mode === "deposit") {
-        nextSaved = currentSaved + amount;
+        goal.saved_amount = currentSaved + amount;
       } else {
         if (amount > currentSaved) {
           alert("Нельзя вернуть больше, чем уже лежит в квесте.");
           return;
         }
-        nextSaved = currentSaved - amount;
+        goal.saved_amount = currentSaved - amount;
       }
 
-      const btn = document.getElementById("allocSubmitBtn");
-      btn.disabled = true;
-
-      const { error } = await sb
-        .from("goals")
-        .update({ saved_amount: nextSaved })
-        .eq("id", goal.id);
-
-      btn.disabled = false;
-      if (!error) {
-        closeModal("allocModal");
-        await loadAllData();
-      } else {
-        alert("Ошибка обновления квеста: " + error.message);
-      }
+      saveLocal();
+      closeModal("allocModal");
+      renderAll();
     });
 
-    window.completeQuest = async (goalId) => {
+    window.completeQuest = (goalId) => {
       const goal = goals.find((g) => g.id === goalId);
       if (!goal) return;
 
       const spentAmount = Number(goal.saved_amount) || Number(goal.target_amount);
-      const { error: txErr } = await sb.from("transactions").insert({
+      transactions.unshift({
+        id: makeId(),
         type: "expense",
         amount: spentAmount,
         category: "Шмотки/Техника",
         note: `Выполнен квест: ${goal.title}`,
-        date: todayISO()
+        date: todayISO(),
+        created_at: Date.now()
       });
 
-      if (txErr) {
-        alert("Ошибка при списании квеста: " + txErr.message);
-        return;
-      }
-
-      const { error: goalErr } = await sb
-        .from("goals")
-        .update({ is_completed: true })
-        .eq("id", goalId);
-
-      if (!goalErr) {
-        await loadAllData();
-      }
+      goal.is_completed = true;
+      saveLocal();
+      renderAll();
     };
 
-    window.deleteQuest = async (goalId) => {
-      const { error } = await sb.from("goals").delete().eq("id", goalId);
-      if (!error) await loadAllData();
+    window.deleteQuest = (goalId) => {
+      goals = goals.filter((g) => g.id !== goalId);
+      saveLocal();
+      renderAll();
     };
 
     function escapeHtml(str) {
@@ -1294,6 +1159,8 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    loadAllData();
   </script>
 </body>
 </html>
