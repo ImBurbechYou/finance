@@ -106,6 +106,10 @@
       padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .btn-secondary:hover:not(:disabled) {
@@ -438,9 +442,34 @@
       margin-bottom: 8px;
     }
 
+    .quest-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
     .quest-name {
       font-size: 15px;
       font-weight: 700;
+    }
+
+    .quest-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: #a5b4fc;
+      background: rgba(88, 101, 242, 0.16);
+      border: 1px solid rgba(88, 101, 242, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .quest-link:hover {
+      background: rgba(88, 101, 242, 0.28);
+      color: #fff;
     }
 
     .quest-pct {
@@ -488,6 +517,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .empty-state {
@@ -793,11 +823,15 @@
       <form id="goalForm">
         <div class="form-group">
           <label class="field-label" for="goalTitle">Название квеста</label>
-          <input id="goalTitle" type="text" class="input" placeholder="Например: Новая видюха или наушники" required />
+          <input id="goalTitle" type="text" class="input" placeholder="Например: Новая видюха или берцы" required />
         </div>
         <div class="form-group">
           <label class="field-label" for="goalTarget">Нужная сумма</label>
           <input id="goalTarget" type="number" step="any" min="1" class="input" placeholder="10000" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="goalUrl">Ссылка на товар (необязательно)</label>
+          <input id="goalUrl" type="url" class="input" placeholder="https://..." />
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" data-close="goalModal">Отмена</button>
@@ -865,6 +899,18 @@
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
     };
+
+    function sanitizeUrl(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      try {
+        const parsed = new URL(val);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href;
+        }
+      } catch {}
+      return "";
+    }
 
     function saveLocal() {
       localStorage.setItem(STORAGE_TX_KEY, JSON.stringify(transactions));
@@ -943,11 +989,15 @@
         const pct = Math.min(100, Math.round((saved / target) * 100));
         const left = Math.max(0, target - saved);
         const isReady = saved >= target;
+        const safeUrl = sanitizeUrl(g.url);
 
         return `
           <div class="quest-card">
             <div class="quest-top">
-              <div class="quest-name">${escapeHtml(g.title)}</div>
+              <div class="quest-title-wrap">
+                <span class="quest-name">${escapeHtml(g.title)}</span>
+                ${safeUrl ? `<a class="quest-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">🔗 Товар</a>` : ""}
+              </div>
               <span class="quest-pct ${isReady ? "done" : ""}">${pct}%</span>
             </div>
             <div class="xp-track">
@@ -1118,139 +1168,4 @@
     });
 
     window.deleteTx = (id) => {
-      transactions = transactions.filter((t) => t.id !== id);
-      saveLocal();
-      renderAll();
-    };
-
-    const openGoalHandler = () => {
-      document.getElementById("goalForm").reset();
-      openModal("goalModal");
-      setTimeout(() => document.getElementById("goalTitle").focus(), 50);
-    };
-
-    document.getElementById("openGoalModalBtn").addEventListener("click", openGoalHandler);
-    document.getElementById("openGoalModalBtn2").addEventListener("click", openGoalHandler);
-
-    document.getElementById("goalForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("goalTitle").value.trim();
-      const target_amount = Number(document.getElementById("goalTarget").value);
-      if (!title || target_amount <= 0) return;
-
-      goals.push({
-        id: makeId(),
-        title,
-        target_amount,
-        saved_amount: 0,
-        is_completed: false,
-        created_at: Date.now()
-      });
-
-      saveLocal();
-      closeModal("goalModal");
-      renderAll();
-    });
-
-    window.openStashAlloc = (mode) => {
-      allocState = { target: "stash", goalId: null, mode };
-      document.getElementById("allocForm").reset();
-      document.getElementById("allocModalTitle").textContent =
-        mode === "deposit" ? "Вкинуть в заначку" : "Вернуть из заначки";
-      document.getElementById("allocHint").textContent =
-        mode === "deposit"
-          ? `Сейчас в заначке: ${fmt(stashAmount)} (деньги перенесутся из свободного баланса)`
-          : `Доступно для возврата в свободный баланс: ${fmt(stashAmount)}`;
-      openModal("allocModal");
-      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
-    };
-
-    window.openAlloc = (goalId, mode) => {
-      const goal = goals.find((g) => g.id === goalId);
-      if (!goal) return;
-      allocState = { target: "goal", goalId, mode };
-      document.getElementById("allocForm").reset();
-      document.getElementById("allocModalTitle").textContent =
-        mode === "deposit" ? `Вкинуть в «${goal.title}»` : `Вернуть из «${goal.title}»`;
-      document.getElementById("allocHint").textContent =
-        mode === "deposit"
-          ? `Сейчас в квесте: ${fmt(goal.saved_amount)} из ${fmt(goal.target_amount)}`
-          : `Доступно для возврата в свободный баланс: ${fmt(goal.saved_amount)}`;
-      openModal("allocModal");
-      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
-    };
-
-    document.getElementById("allocForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const amount = Number(document.getElementById("allocAmount").value);
-      if (!amount || amount <= 0) return;
-
-      if (allocState.target === "stash") {
-        if (allocState.mode === "deposit") {
-          stashAmount += amount;
-        } else {
-          if (amount > stashAmount) {
-            alert("Нельзя вернуть больше, чем лежит в заначке.");
-            return;
-          }
-          stashAmount -= amount;
-        }
-      } else {
-        const goal = goals.find((g) => g.id === allocState.goalId);
-        if (!goal) return;
-
-        const currentSaved = Number(goal.saved_amount) || 0;
-        if (allocState.mode === "deposit") {
-          goal.saved_amount = currentSaved + amount;
-        } else {
-          if (amount > currentSaved) {
-            alert("Нельзя вернуть больше, чем уже лежит в квесте.");
-            return;
-          }
-          goal.saved_amount = currentSaved - amount;
-        }
-      }
-
-      saveLocal();
-      closeModal("allocModal");
-      renderAll();
-    });
-
-    window.completeQuest = (goalId) => {
-      const goal = goals.find((g) => g.id === goalId);
-      if (!goal) return;
-
-      const spentAmount = Number(goal.saved_amount) || Number(goal.target_amount);
-      transactions.unshift({
-        id: makeId(),
-        type: "expense",
-        amount: spentAmount,
-        category: "Шмотки/Техника",
-        note: `Выполнен квест: ${goal.title}`,
-        date: todayISO(),
-        created_at: Date.now()
-      });
-
-      goal.is_completed = true;
-      saveLocal();
-      renderAll();
-    };
-
-    window.deleteQuest = (goalId) => {
-      goals = goals.filter((g) => g.id !== goalId);
-      saveLocal();
-      renderAll();
-    };
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    loadAllData();
-  </script>
-</body>
-</html>
+      transactions = transactions
