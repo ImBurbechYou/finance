@@ -33,3 +33,1267 @@
 
     body {
       background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 88px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: rgba(88, 101, 242, 0.15);
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .auth-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .auth-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 11px 16px;
+      border-radius: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #383b40;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .btn-green:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .error-text {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .hud-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+    }
+
+    .hud-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hud-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hud-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .c-green { color: #4ade80; }
+    .c-red { color: #f87171; }
+    .c-accent { color: #818cf8; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 14px;
+    }
+
+    .month-label {
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: capitalize;
+    }
+
+    .month-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stat {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .mini-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .cat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .cat-bar-bg {
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .tx-left {
+      min-width: 0;
+    }
+
+    .tx-cat {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tx-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .del-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .del-btn:hover {
+      background: var(--red-soft);
+      color: #f87171;
+    }
+
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quest-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .quest-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .quest-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .quest-pct {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(88, 101, 242, 0.18);
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .quest-pct.done {
+      background: var(--green-soft);
+      color: #4ade80;
+    }
+
+    .xp-track {
+      height: 11px;
+      background: #141517;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #2e3036;
+      margin-bottom: 8px;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .quest-numbers {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quest-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 24px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(88, 101, 242, 0.42);
+    }
+
+    .fab:hover {
+      background: var(--accent-hover);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .seg-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .seg-btn.active-expense {
+      background: var(--red-soft);
+      color: #f87171;
+    }
+
+    .seg-btn.active-income {
+      background: var(--green-soft);
+      color: #4ade80;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .chip.active {
+      background: rgba(88, 101, 242, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .hud-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 14px;
+      }
+      .hud-value {
+        font-size: 18px;
+      }
+      .fab {
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="authScreen" class="auth-wrap">
+    <form id="loginForm" class="auth-card">
+      <div class="auth-badge">Private Vault</div>
+      <h1 class="auth-title">Вход в QuestFinance</h1>
+      <p class="auth-sub">Введи пароль, чтобы открыть свои финансы и квесты.</p>
+      <div class="form-group">
+        <label class="field-label" for="passwordInput">Пароль</label>
+        <input id="passwordInput" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button id="loginBtn" type="submit" class="btn-primary">Войти</button>
+      <div id="authError" class="error-text"></div>
+    </form>
+  </div>
+
+  <div id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>QuestFinance</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="openGoalModalBtn" class="btn-secondary">+ Квест</button>
+        <button id="logoutBtn" class="btn-secondary">Выйти</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hud-grid">
+        <div class="hud-card">
+          <div class="hud-title">Всего накоплено</div>
+          <div id="hudTotalCapital" class="hud-value c-accent">0</div>
+          <div class="hud-sub">Кошелёк + активные квесты</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-title">Свободный баланс</div>
+          <div id="hudFreeBalance" class="hud-value">0</div>
+          <div class="hud-sub">Доступно для трат и вкидов</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-title">Отложено за месяц</div>
+          <div id="hudMonthSaved" class="hud-value c-green">0</div>
+          <div id="hudMonthSub" class="hud-sub">Доход минус траты</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-title">Активных квестов</div>
+          <div id="hudActiveQuests" class="hud-value">0</div>
+          <div id="hudQuestsProgress" class="hud-sub">В целях: 0</div>
+        </div>
+      </section>
+
+      <div class="main-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">🎯 Квесты (Цели)</h2>
+            <button id="openGoalModalBtn2" class="btn-secondary">+ Новый</button>
+          </div>
+          <div id="questsList" class="quest-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">📊 Статистика месяца</h2>
+          </div>
+
+          <div class="month-bar">
+            <button id="prevMonthBtn" class="btn-secondary">◀</button>
+            <span id="currentMonthLabel" class="month-label">Декабрь 2026</span>
+            <button id="nextMonthBtn" class="btn-secondary">▶</button>
+          </div>
+
+          <div class="month-summary">
+            <div class="mini-stat">
+              <div class="mini-stat-label">Доход</div>
+              <div id="monthIncome" class="mini-stat-val c-green">+0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Траты</div>
+              <div id="monthExpense" class="mini-stat-val c-red">-0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Профит</div>
+              <div id="monthProfit" class="mini-stat-val">0</div>
+            </div>
+          </div>
+
+          <div class="field-label">Куда ушли деньги за месяц</div>
+          <div id="categoryBars" class="cat-list"></div>
+
+          <div class="field-label">Операции за месяц</div>
+          <div id="txList" class="tx-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <button id="openTxModalBtn" class="fab" title="Добавить доход или трату">+</button>
+  </div>
+
+  <div id="txModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Новая запись</h3>
+        <button class="btn-secondary" data-close="txModal">✕</button>
+      </div>
+      <form id="txForm">
+        <div class="seg-switch">
+          <button type="button" id="typeExpenseBtn" class="seg-btn active-expense">Трата</button>
+          <button type="button" id="typeIncomeBtn" class="seg-btn">Доход</button>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="txAmount">Сумма</label>
+          <input id="txAmount" type="number" step="any" min="0.01" class="input" placeholder="0" required />
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">Категория</label>
+          <div id="categoryChips" class="chips"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="txNote">Заметка (необязательно)</label>
+          <input id="txNote" type="text" class="input" placeholder="Например: шаурма, аванс, скин..." />
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="txDate">Дата</label>
+          <input id="txDate" type="date" class="input" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="txModal">Отмена</button>
+          <button type="submit" id="saveTxBtn" class="btn-primary" style="width:auto;">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="goalModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Новый финансовый квест</h3>
+        <button class="btn-secondary" data-close="goalModal">✕</button>
+      </div>
+      <form id="goalForm">
+        <div class="form-group">
+          <label class="field-label" for="goalTitle">Название квеста</label>
+          <input id="goalTitle" type="text" class="input" placeholder="Например: Новая видюха или наушники" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="goalTarget">Нужная сумма</label>
+          <input id="goalTarget" type="number" step="any" min="1" class="input" placeholder="10000" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="goalModal">Отмена</button>
+          <button type="submit" id="saveGoalBtn" class="btn-primary" style="width:auto;">Создать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="allocModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="allocModalTitle" class="modal-title">Управление квестом</h3>
+        <button class="btn-secondary" data-close="allocModal">✕</button>
+      </div>
+      <form id="allocForm">
+        <p id="allocHint" class="auth-sub" style="margin-bottom:14px;"></p>
+        <div class="form-group">
+          <label class="field-label" for="allocAmount">Сумма</label>
+          <input id="allocAmount" type="number" step="any" min="0.01" class="input" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="allocModal">Отмена</button>
+          <button type="submit" id="allocSubmitBtn" class="btn-green">Подтвердить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://qqiosvpnzhcoqpkjsekx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_vCn1xfulWopbt6jp-2huuQ_M25yonSd";
+    const HIDDEN_USER_EMAIL = "dr3peper6@gmail.com";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const EXPENSE_CATEGORIES = ["Еда", "Транспорт", "Игры/Досуг", "Шмотки/Техника", "Дом/Быт", "Другое"];
+    const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарок", "Другое"];
+
+    let transactions = [];
+    let goals = [];
+    let selectedMonth = new Date();
+    selectedMonth.setDate(1);
+
+    let txType = "expense";
+    let txCategory = EXPENSE_CATEGORIES[0];
+    let allocState = { goalId: null, mode: "deposit" };
+
+    const fmt = (n) => {
+      const num = Number(n) || 0;
+      return num.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+    };
+
+    const monthKey = (dateObj) => {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    };
+
+    const todayISO = () => {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const authError = document.getElementById("authError");
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.textContent = "";
+      const btn = document.getElementById("loginBtn");
+      const password = document.getElementById("passwordInput").value;
+      btn.disabled = true;
+      btn.textContent = "Входим...";
+
+      const { error } = await sb.auth.signInWithPassword({
+        email: HIDDEN_USER_EMAIL,
+        password
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Войти";
+
+      if (error) {
+        authError.textContent = "Неверный пароль или ошибка входа.";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+    });
+
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (session) {
+        authScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+        await loadAllData();
+      } else {
+        appScreen.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+        document.getElementById("passwordInput").value = "";
+      }
+    });
+
+    async function loadAllData() {
+      const [txRes, goalsRes] = await Promise.all([
+        sb.from("transactions").select("*").order("date", { ascending: false }).order("created_at", { ascending: false }),
+        sb.from("goals").select("*").order("created_at", { ascending: true })
+      ]);
+
+      if (txRes.error) console.error(txRes.error);
+      if (goalsRes.error) console.error(goalsRes.error);
+
+      transactions = txRes.data || [];
+      goals = goalsRes.data || [];
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHUD();
+      renderQuests();
+      renderMonthStats();
+    }
+
+    function renderHUD() {
+      const totalIncome = transactions
+        .filter((t) => t.type === "income")
+        .reduce((acc, t) => acc + Number(t.amount), 0);
+
+      const totalExpense = transactions
+        .filter((t) => t.type === "expense")
+        .reduce((acc, t) => acc + Number(t.amount), 0);
+
+      const activeGoals = goals.filter((g) => !g.is_completed);
+      const savedInActiveGoals = activeGoals.reduce((acc, g) => acc + Number(g.saved_amount), 0);
+
+      const totalCapital = totalIncome - totalExpense;
+      const freeBalance = totalCapital - savedInActiveGoals;
+
+      const curKey = monthKey(selectedMonth);
+      const monthTxs = transactions.filter((t) => String(t.date).startsWith(curKey));
+      const mInc = monthTxs.filter((t) => t.type === "income").reduce((a, b) => a + Number(b.amount), 0);
+      const mExp = monthTxs.filter((t) => t.type === "expense").reduce((a, b) => a + Number(b.amount), 0);
+      const mProfit = mInc - mExp;
+
+      document.getElementById("hudTotalCapital").textContent = fmt(totalCapital);
+      const freeEl = document.getElementById("hudFreeBalance");
+      freeEl.textContent = fmt(freeBalance);
+      freeEl.className = "hud-value " + (freeBalance < 0 ? "c-red" : "");
+
+      const savedEl = document.getElementById("hudMonthSaved");
+      savedEl.textContent = (mProfit >= 0 ? "+" : "") + fmt(mProfit);
+      savedEl.className = "hud-value " + (mProfit >= 0 ? "c-green" : "c-red");
+
+      const monthName = selectedMonth.toLocaleDateString("ru-RU", { month: "long" });
+      document.getElementById("hudMonthSub").textContent = `За ${monthName}`;
+
+      document.getElementById("hudActiveQuests").textContent = activeGoals.length;
+      document.getElementById("hudQuestsProgress").textContent = `В целях: ${fmt(savedInActiveGoals)}`;
+    }
+
+    function renderQuests() {
+      const wrap = document.getElementById("questsList");
+      const activeGoals = goals.filter((g) => !g.is_completed);
+
+      if (!activeGoals.length) {
+        wrap.innerHTML = `<div class="empty-state">Активных квестов пока нет. Нажми «+ Квест», чтобы добавить цель.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = activeGoals.map((g) => {
+        const saved = Number(g.saved_amount) || 0;
+        const target = Number(g.target_amount) || 1;
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const left = Math.max(0, target - saved);
+        const isReady = saved >= target;
+
+        return `
+          <div class="quest-card">
+            <div class="quest-top">
+              <div class="quest-name">${escapeHtml(g.title)}</div>
+              <span class="quest-pct ${isReady ? "done" : ""}">${pct}%</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="quest-numbers">
+              <span>Накоплено: <b>${fmt(saved)}</b> / ${fmt(target)}</span>
+              <span>Осталось: <b>${fmt(left)}</b></span>
+            </div>
+            <div class="quest-actions">
+              <button class="btn-green" onclick="openAlloc('${g.id}', 'deposit')">+ Вкинуть</button>
+              ${saved > 0 ? `<button class="btn-secondary" onclick="openAlloc('${g.id}', 'withdraw')">- Вернуть</button>` : ""}
+              ${isReady ? `<button class="btn-primary" style="width:auto;" onclick="completeQuest('${g.id}')">Завершить квест</button>` : ""}
+              <button class="del-btn" style="margin-left:auto;" title="Удалить квест" onclick="deleteQuest('${g.id}')">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMonthStats() {
+      const label = selectedMonth.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+      document.getElementById("currentMonthLabel").textContent = label;
+
+      const curKey = monthKey(selectedMonth);
+      const monthTxs = transactions.filter((t) => String(t.date).startsWith(curKey));
+
+      const inc = monthTxs.filter((t) => t.type === "income").reduce((a, b) => a + Number(b.amount), 0);
+      const exp = monthTxs.filter((t) => t.type === "expense").reduce((a, b) => a + Number(b.amount), 0);
+      const profit = inc - exp;
+
+      document.getElementById("monthIncome").textContent = `+${fmt(inc)}`;
+      document.getElementById("monthExpense").textContent = `-${fmt(exp)}`;
+      const profitEl = document.getElementById("monthProfit");
+      profitEl.textContent = (profit >= 0 ? "+" : "") + fmt(profit);
+      profitEl.className = "mini-stat-val " + (profit >= 0 ? "c-green" : "c-red");
+
+      const byCat = {};
+      monthTxs.filter((t) => t.type === "expense").forEach((t) => {
+        byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount);
+      });
+      const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      const catBarsEl = document.getElementById("categoryBars");
+
+      if (!sortedCats.length) {
+        catBarsEl.innerHTML = `<div class="empty-state">За этот месяц трат пока нет.</div>`;
+      } else {
+        const maxVal = sortedCats[0][1];
+        catBarsEl.innerHTML = sortedCats.map(([cat, sum]) => {
+          const widthPct = Math.max(4, Math.round((sum / maxVal) * 100));
+          return `
+            <div>
+              <div class="cat-row-top">
+                <span>${escapeHtml(cat)}</span>
+                <b>${fmt(sum)}</b>
+              </div>
+              <div class="cat-bar-bg">
+                <div class="cat-bar-fill" style="width:${widthPct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const txListEl = document.getElementById("txList");
+      if (!monthTxs.length) {
+        txListEl.innerHTML = `<div class="empty-state">Операций за выбранный месяц нет.</div>`;
+      } else {
+        txListEl.innerHTML = monthTxs.map((t) => {
+          const isInc = t.type === "income";
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-cat">${escapeHtml(t.category)}</div>
+                <div class="tx-meta">${escapeHtml(t.date)}${t.note ? " • " + escapeHtml(t.note) : ""}</div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amount ${isInc ? "c-green" : "c-red"}">${isInc ? "+" : "-"}${fmt(t.amount)}</span>
+                <button class="del-btn" title="Удалить" onclick="deleteTx('${t.id}')">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      selectedMonth.setMonth(selectedMonth.getMonth() - 1);
+      renderHUD();
+      renderMonthStats();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      selectedMonth.setMonth(selectedMonth.getMonth() + 1);
+      renderHUD();
+      renderMonthStats();
+    });
+
+    const openModal = (id) => document.getElementById(id).classList.add("open");
+    const closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    const typeExpenseBtn = document.getElementById("typeExpenseBtn");
+    const typeIncomeBtn = document.getElementById("typeIncomeBtn");
+    const categoryChips = document.getElementById("categoryChips");
+
+    function setTxType(type) {
+      txType = type;
+      const list = type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      txCategory = list[0];
+      typeExpenseBtn.className = "seg-btn" + (type === "expense" ? " active-expense" : "");
+      typeIncomeBtn.className = "seg-btn" + (type === "income" ? " active-income" : "");
+      renderCategoryChips();
+    }
+
+    function renderCategoryChips() {
+      const list = txType === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      categoryChips.innerHTML = list.map((cat) => `
+        <button type="button" class="chip ${cat === txCategory ? "active" : ""}" onclick="pickCategory('${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    window.pickCategory = (cat) => {
+      txCategory = cat;
+      renderCategoryChips();
+    };
+
+    typeExpenseBtn.addEventListener("click", () => setTxType("expense"));
+    typeIncomeBtn.addEventListener("click", () => setTxType("income"));
+
+    document.getElementById("openTxModalBtn").addEventListener("click", () => {
+      document.getElementById("txForm").reset();
+      document.getElementById("txDate").value = todayISO();
+      setTxType("expense");
+      openModal("txModal");
+      setTimeout(() => document.getElementById("txAmount").focus(), 50);
+    });
+
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("txAmount").value);
+      const note = document.getElementById("txNote").value.trim();
+      const date = document.getElementById("txDate").value;
+      if (!amount || amount <= 0) return;
+
+      const btn = document.getElementById("saveTxBtn");
+      btn.disabled = true;
+
+      const { error } = await sb.from("transactions").insert({
+        type: txType,
+        amount,
+        category: txCategory,
+        note: note || null,
+        date
+      });
+
+      btn.disabled = false;
+      if (!error) {
+        closeModal("txModal");
+        await loadAllData();
+      } else {
+        alert("Ошибка сохранения: " + error.message);
+      }
+    });
+
+    window.deleteTx = async (id) => {
+      const { error } = await sb.from("transactions").delete().eq("id", id);
+      if (!error) await loadAllData();
+    };
+
+    const openGoalHandler = () => {
+      document.getElementById("goalForm").reset();
+      openModal("goalModal");
+      setTimeout(() => document.getElementById("goalTitle").focus(), 50);
+    };
+
+    document.getElementById("openGoalModalBtn").addEventListener("click", openGoalHandler);
+    document.getElementById("openGoalModalBtn2").addEventListener("click", openGoalHandler);
+
+    document.getElementById("goalForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("goalTitle").value.trim();
+      const target_amount = Number(document.getElementById("goalTarget").value);
+      if (!title || target_amount <= 0) return;
+
+      const btn = document.getElementById("saveGoalBtn");
+      btn.disabled = true;
+
+      const { error } = await sb.from("goals").insert({
+        title,
+        target_amount,
+        saved_amount: 0,
+        is_completed: false
+      });
+
+      btn.disabled = false;
+      if (!error) {
+        closeModal("goalModal");
+        await loadAllData();
+      } else {
+        alert("Ошибка создания квеста: " + error.message);
+      }
+    });
+
+    window.openAlloc = (goalId, mode) => {
+      const goal = goals.find((g) => g.id === goalId);
+      if (!goal) return;
+      allocState = { goalId, mode };
+      document.getElementById("allocForm").reset();
+      document.getElementById("allocModalTitle").textContent =
+        mode === "deposit" ? `Вкинуть в «${goal.title}»` : `Вернуть из «${goal.title}»`;
+      document.getElementById("allocHint").textContent =
+        mode === "deposit"
+          ? `Сейчас в квесте: ${fmt(goal.saved_amount)} из ${fmt(goal.target_amount)}`
+          : `Доступно для возврата в свободный баланс: ${fmt(goal.saved_amount)}`;
+      openModal("allocModal");
+      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
+    };
+
+    document.getElementById("allocForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("allocAmount").value);
+      if (!amount || amount <= 0) return;
+
+      const goal = goals.find((g) => g.id === allocState.goalId);
+      if (!goal) return;
+
+      const currentSaved = Number(goal.saved_amount) || 0;
+      let nextSaved = currentSaved;
+
+      if (allocState.mode === "deposit") {
+        nextSaved = currentSaved + amount;
+      } else {
+        if (amount > currentSaved) {
+          alert("Нельзя вернуть больше, чем уже лежит в квесте.");
+          return;
+        }
+        nextSaved = currentSaved - amount;
+      }
+
+      const btn = document.getElementById("allocSubmitBtn");
+      btn.disabled = true;
+
+      const { error } = await sb
+        .from("goals")
+        .update({ saved_amount: nextSaved })
+        .eq("id", goal.id);
+
+      btn.disabled = false;
+      if (!error) {
+        closeModal("allocModal");
+        await loadAllData();
+      } else {
+        alert("Ошибка обновления квеста: " + error.message);
+      }
+    });
+
+    window.completeQuest = async (goalId) => {
+      const goal = goals.find((g) => g.id === goalId);
+      if (!goal) return;
+
+      const spentAmount = Number(goal.saved_amount) || Number(goal.target_amount);
+      const { error: txErr } = await sb.from("transactions").insert({
+        type: "expense",
+        amount: spentAmount,
+        category: "Шмотки/Техника",
+        note: `Выполнен квест: ${goal.title}`,
+        date: todayISO()
+      });
+
+      if (txErr) {
+        alert("Ошибка при списании квеста: " + txErr.message);
+        return;
+      }
+
+      const { error: goalErr } = await sb
+        .from("goals")
+        .update({ is_completed: true })
+        .eq("id", goalId);
+
+      if (!goalErr) {
+        await loadAllData();
+      }
+    };
+
+    window.deleteQuest = async (goalId) => {
+      const { error } = await sb.from("goals").delete().eq("id", goalId);
+      if (!error) await loadAllData();
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
