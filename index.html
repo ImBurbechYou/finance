@@ -188,7 +188,7 @@
     }
 
     .container {
-      max-width: 1220px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -240,12 +240,6 @@
       align-items: start;
     }
 
-    .left-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -259,7 +253,6 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
-      flex-wrap: wrap;
     }
 
     .panel-title {
@@ -268,77 +261,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .day-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .day-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .day-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .day-cat-row {
-      display: grid;
-      grid-template-columns: 135px 115px 1fr auto;
-      gap: 8px;
-      align-items: center;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-
-    .day-cat-name {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .day-existing {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      text-align: right;
-    }
-
-    .day-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 4px;
-    }
-
-    .day-total-box {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .day-total-box b {
-      color: #f87171;
-      font-size: 15px;
     }
 
     .stash-card {
@@ -464,7 +386,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 440px;
+      max-height: 360px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -625,7 +547,7 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 13px;
-      padding: 20px 12px;
+      padding: 24px 12px;
       border: 1px dashed var(--border);
       border-radius: 8px;
     }
@@ -669,7 +591,9 @@
 
     .modal {
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -725,6 +649,50 @@
       color: #4ade80;
     }
 
+    .batch-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .batch-cat-row {
+      display: grid;
+      grid-template-columns: 128px 104px 1fr;
+      gap: 7px;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .batch-cat-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .batch-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 13px;
+    }
+
+    .batch-summary b {
+      color: #f87171;
+      font-size: 15px;
+    }
+
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -759,21 +727,12 @@
       margin-top: 16px;
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 900px) {
       .hud-grid {
         grid-template-columns: repeat(2, 1fr);
       }
       .main-grid {
         grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .day-cat-row {
-        grid-template-columns: 1fr 1fr;
-      }
-      .day-existing {
-        text-align: left;
       }
     }
 
@@ -787,6 +746,12 @@
       .fab {
         right: 16px;
         bottom: 16px;
+      }
+      .batch-cat-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .batch-cat-row .batch-note-input {
+        grid-column: 1 / -1;
       }
     }
   </style>
@@ -830,55 +795,24 @@
     </section>
 
     <div class="main-grid">
-      <div class="left-stack">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">🗓️ Траты за день</h2>
-            <button id="clearDayInputsBtn" type="button" class="btn-secondary">Очистить поля</button>
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🎯 Накопления и квесты</h2>
+          <button id="openGoalModalBtn2" type="button" class="btn-secondary">+ Новый</button>
+        </div>
+
+        <div class="stash-card">
+          <div class="stash-top">
+            <div class="stash-title">🏦 Накопленные</div>
+            <span class="stash-badge">Без цели</span>
           </div>
+          <div id="stashCardAmount" class="stash-amount">0</div>
+          <div class="stash-sub">Просто отложенные деньги на будущее — отдельно от свободного кошелька и квестов.</div>
+          <div id="stashCardActions" class="quest-actions"></div>
+        </div>
 
-          <div class="day-toolbar">
-            <div class="day-nav">
-              <button id="prevDayBtn" type="button" class="btn-secondary">◀</button>
-              <input id="daySheetDate" type="date" class="input input-sm" style="width:auto;" />
-              <button id="nextDayBtn" type="button" class="btn-secondary">▶</button>
-            </div>
-            <div class="day-nav">
-              <button id="yesterdayBtn" type="button" class="btn-secondary">Вчера</button>
-              <button id="todayBtn" type="button" class="btn-secondary">Сегодня</button>
-            </div>
-          </div>
-
-          <form id="daySheetForm">
-            <div id="dayCategoryRows" class="day-grid"></div>
-            <div class="day-footer">
-              <div class="day-total-box">
-                К записи за день: <b id="dayBatchTotal">0</b>
-              </div>
-              <button type="submit" id="saveDaySheetBtn" class="btn-primary">Сохранить день</button>
-            </div>
-          </form>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">🎯 Накопления и квесты</h2>
-            <button id="openGoalModalBtn2" type="button" class="btn-secondary">+ Новый</button>
-          </div>
-
-          <div class="stash-card">
-            <div class="stash-top">
-              <div class="stash-title">🏦 Накопленные</div>
-              <span class="stash-badge">Без цели</span>
-            </div>
-            <div id="stashCardAmount" class="stash-amount">0</div>
-            <div class="stash-sub">Просто отложенные деньги на будущее — отдельно от свободного кошелька и квестов.</div>
-            <div id="stashCardActions" class="quest-actions"></div>
-          </div>
-
-          <div id="questsList" class="quest-list"></div>
-        </section>
-      </div>
+        <div id="questsList" class="quest-list"></div>
+      </section>
 
       <section class="panel">
         <div class="panel-head">
@@ -915,7 +849,7 @@
     </div>
   </main>
 
-  <button id="openTxModalBtn" type="button" class="fab" title="Добавить доход или разовую запись">+</button>
+  <button id="openTxModalBtn" type="button" class="fab" title="Добавить доход или траты за день">+</button>
 
   <div id="txModal" class="modal-backdrop">
     <div class="modal">
@@ -930,23 +864,34 @@
         </div>
 
         <div class="form-group">
-          <label class="field-label" for="txAmount">Сумма</label>
-          <input id="txAmount" type="number" step="any" min="0.01" class="input" placeholder="0" required />
-        </div>
-
-        <div class="form-group">
-          <label class="field-label">Категория</label>
-          <div id="categoryChips" class="chips"></div>
-        </div>
-
-        <div class="form-group">
-          <label class="field-label" for="txNote">Заметка (необязательно)</label>
-          <input id="txNote" type="text" class="input" placeholder="Например: шаурма, аванс, скин..." />
-        </div>
-
-        <div class="form-group">
           <label class="field-label" for="txDate">Дата</label>
           <input id="txDate" type="date" class="input" required />
+        </div>
+
+        <div id="expenseBatchFields">
+          <div class="field-label">Суммы по категориям за день</div>
+          <div id="batchCategoryRows" class="batch-cat-list"></div>
+          <div class="batch-summary">
+            <span>Итого за день:</span>
+            <b id="batchTotalAmount">0</b>
+          </div>
+        </div>
+
+        <div id="incomeSingleFields" style="display:none;">
+          <div class="form-group">
+            <label class="field-label" for="txAmount">Сумма</label>
+            <input id="txAmount" type="number" step="any" min="0.01" class="input" placeholder="0" />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Категория</label>
+            <div id="categoryChips" class="chips"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="txNote">Заметка (необязательно)</label>
+            <input id="txNote" type="text" class="input" placeholder="Например: аванс, подработка..." />
+          </div>
         </div>
 
         <div class="modal-footer">
@@ -1017,10 +962,9 @@
     let stashAmount = 0;
     let selectedMonth = new Date();
     selectedMonth.setDate(1);
-    let selectedDayISO = todayISO();
 
     let txType = "expense";
-    let txCategory = EXPENSE_CATEGORIES[0];
+    let txCategory = INCOME_CATEGORIES[0];
     let allocState = { target: "goal", goalId: null, mode: "deposit" };
     let isSyncing = false;
     let pendingSync = false;
@@ -1039,23 +983,13 @@
       return `${y}-${m}`;
     };
 
-    function formatISO(d) {
+    const todayISO = () => {
+      const d = new Date();
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
-    }
-
-    function todayISO() {
-      return formatISO(new Date());
-    }
-
-    function shiftISO(isoStr, deltaDays) {
-      const parts = String(isoStr || todayISO()).split("-");
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      d.setDate(d.getDate() + deltaDays);
-      return formatISO(d);
-    }
+    };
 
     function sanitizeUrl(raw) {
       const val = String(raw || "").trim();
@@ -1189,133 +1123,10 @@
 
     function renderAll() {
       renderHUD();
-      renderDaySheet();
       renderStash();
       renderQuests();
       renderMonthStats();
     }
-
-    function renderDaySheet() {
-      const dateInput = document.getElementById("daySheetDate");
-      dateInput.value = selectedDayISO;
-
-      const dayExpensesByCat = {};
-      transactions
-        .filter((t) => t.type === "expense" && String(t.date) === selectedDayISO)
-        .forEach((t) => {
-          dayExpensesByCat[t.category] = (dayExpensesByCat[t.category] || 0) + Number(t.amount);
-        });
-
-      const wrap = document.getElementById("dayCategoryRows");
-      wrap.innerHTML = EXPENSE_CATEGORIES.map((cat, idx) => {
-        const already = dayExpensesByCat[cat] || 0;
-        return `
-          <div class="day-cat-row">
-            <div class="day-cat-name">${escapeHtml(cat)}</div>
-            <input
-              type="number"
-              step="any"
-              min="0.01"
-              class="input input-sm day-amt-input"
-              data-cat="${escapeHtml(cat)}"
-              placeholder="Сумма"
-              inputmode="decimal"
-            />
-            <input
-              type="text"
-              class="input input-sm day-note-input"
-              data-cat="${escapeHtml(cat)}"
-              placeholder="Заметка..."
-            />
-            <div class="day-existing">${already > 0 ? `Уже: <b>${fmt(already)}</b>` : "—"}</div>
-          </div>
-        `;
-      }).join("");
-
-      updateDayBatchTotal();
-    }
-
-    function updateDayBatchTotal() {
-      let sum = 0;
-      document.querySelectorAll(".day-amt-input").forEach((inp) => {
-        const val = Number(inp.value);
-        if (val > 0) sum += val;
-      });
-      document.getElementById("dayBatchTotal").textContent = fmt(sum);
-    }
-
-    document.getElementById("dayCategoryRows").addEventListener("input", (e) => {
-      if (e.target.classList.contains("day-amt-input")) {
-        updateDayBatchTotal();
-      }
-    });
-
-    function setSelectedDay(newISO) {
-      selectedDayISO = newISO || todayISO();
-      const parts = selectedDayISO.split("-");
-      if (parts.length === 3) {
-        selectedMonth = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
-      }
-      renderDaySheet();
-      renderMonthStats();
-    }
-
-    document.getElementById("daySheetDate").addEventListener("change", (e) => {
-      if (e.target.value) setSelectedDay(e.target.value);
-    });
-
-    document.getElementById("prevDayBtn").addEventListener("click", () => {
-      setSelectedDay(shiftISO(selectedDayISO, -1));
-    });
-
-    document.getElementById("nextDayBtn").addEventListener("click", () => {
-      setSelectedDay(shiftISO(selectedDayISO, 1));
-    });
-
-    document.getElementById("yesterdayBtn").addEventListener("click", () => {
-      setSelectedDay(shiftISO(todayISO(), -1));
-    });
-
-    document.getElementById("todayBtn").addEventListener("click", () => {
-      setSelectedDay(todayISO());
-    });
-
-    document.getElementById("clearDayInputsBtn").addEventListener("click", () => {
-      document.querySelectorAll(".day-amt-input").forEach((i) => (i.value = ""));
-      document.querySelectorAll(".day-note-input").forEach((i) => (i.value = ""));
-      updateDayBatchTotal();
-    });
-
-    document.getElementById("daySheetForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const amtInputs = document.querySelectorAll(".day-amt-input");
-      let addedCount = 0;
-
-      amtInputs.forEach((amtInp) => {
-        const amount = Number(amtInp.value);
-        if (!amount || amount <= 0) return;
-
-        const cat = amtInp.dataset.cat;
-        const noteInp = document.querySelector(`.day-note-input[data-cat="${CSS.escape(cat)}"]`);
-        const note = noteInp ? noteInp.value.trim() : "";
-
-        transactions.unshift({
-          id: makeId(),
-          type: "expense",
-          amount,
-          category: cat,
-          note: note || null,
-          date: selectedDayISO,
-          created_at: Date.now() + addedCount
-        });
-        addedCount++;
-      });
-
-      if (!addedCount) return;
-
-      renderAll();
-      saveAll();
-    });
 
     function renderHUD() {
       const totalIncome = transactions
@@ -1492,20 +1303,66 @@
 
     const typeExpenseBtn = document.getElementById("typeExpenseBtn");
     const typeIncomeBtn = document.getElementById("typeIncomeBtn");
+    const expenseBatchFields = document.getElementById("expenseBatchFields");
+    const incomeSingleFields = document.getElementById("incomeSingleFields");
+    const batchCategoryRows = document.getElementById("batchCategoryRows");
+    const txAmountInput = document.getElementById("txAmount");
     const categoryChips = document.getElementById("categoryChips");
+
+    function renderBatchRows() {
+      batchCategoryRows.innerHTML = EXPENSE_CATEGORIES.map((cat) => `
+        <div class="batch-cat-row">
+          <div class="batch-cat-name">${escapeHtml(cat)}</div>
+          <input
+            type="number"
+            step="any"
+            min="0.01"
+            class="input input-sm batch-amt-input"
+            data-cat="${escapeHtml(cat)}"
+            placeholder="0"
+            inputmode="decimal"
+          />
+          <input
+            type="text"
+            class="input input-sm batch-note-input"
+            data-cat="${escapeHtml(cat)}"
+            placeholder="Заметка..."
+          />
+        </div>
+      `).join("");
+      updateBatchTotal();
+    }
+
+    function updateBatchTotal() {
+      let total = 0;
+      document.querySelectorAll(".batch-amt-input").forEach((inp) => {
+        const v = Number(inp.value);
+        if (v > 0) total += v;
+      });
+      document.getElementById("batchTotalAmount").textContent = fmt(total);
+    }
+
+    batchCategoryRows.addEventListener("input", (e) => {
+      if (e.target.classList.contains("batch-amt-input")) updateBatchTotal();
+    });
 
     function setTxType(type) {
       txType = type;
-      const list = type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-      txCategory = list[0];
-      typeExpenseBtn.className = "seg-btn" + (type === "expense" ? " active-expense" : "");
-      typeIncomeBtn.className = "seg-btn" + (type === "income" ? " active-income" : "");
-      renderCategoryChips();
+      const isExpense = type === "expense";
+      typeExpenseBtn.className = "seg-btn" + (isExpense ? " active-expense" : "");
+      typeIncomeBtn.className = "seg-btn" + (!isExpense ? " active-income" : "");
+      expenseBatchFields.style.display = isExpense ? "" : "none";
+      incomeSingleFields.style.display = isExpense ? "none" : "";
+      txAmountInput.required = !isExpense;
+
+      if (!isExpense) {
+        txCategory = INCOME_CATEGORIES[0];
+        renderCategoryChips();
+      }
     }
 
     function renderCategoryChips() {
-      const list = txType === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-      categoryChips.innerHTML = list.map((cat) => `
+      categoryChips.innerHTML = INCOME_CATEGORIES.map((cat) => `
         <button type="button" class="chip ${cat === txCategory ? "active" : ""}" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
       `).join("");
     }
@@ -1522,28 +1379,58 @@
 
     document.getElementById("openTxModalBtn").addEventListener("click", () => {
       document.getElementById("txForm").reset();
-      document.getElementById("txDate").value = selectedDayISO;
+      document.getElementById("txDate").value = todayISO();
+      renderBatchRows();
       setTxType("expense");
       openModal("txModal");
-      setTimeout(() => document.getElementById("txAmount").focus(), 50);
+      setTimeout(() => {
+        const firstAmt = document.querySelector(".batch-amt-input");
+        if (firstAmt) firstAmt.focus();
+      }, 50);
     });
 
     document.getElementById("txForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const amount = Number(document.getElementById("txAmount").value);
-      const note = document.getElementById("txNote").value.trim();
       const date = document.getElementById("txDate").value;
-      if (!amount || amount <= 0) return;
+      if (!date) return;
 
-      transactions.unshift({
-        id: makeId(),
-        type: txType,
-        amount,
-        category: txCategory,
-        note: note || null,
-        date,
-        created_at: Date.now()
-      });
+      if (txType === "expense") {
+        const amtInputs = document.querySelectorAll(".batch-amt-input");
+        let added = 0;
+        amtInputs.forEach((inp) => {
+          const amount = Number(inp.value);
+          if (!amount || amount <= 0) return;
+          const cat = inp.dataset.cat;
+          const noteInp = document.querySelector(`.batch-note-input[data-cat="${CSS.escape(cat)}"]`);
+          const note = noteInp ? noteInp.value.trim() : "";
+
+          transactions.unshift({
+            id: makeId(),
+            type: "expense",
+            amount,
+            category: cat,
+            note: note || null,
+            date,
+            created_at: Date.now() + added
+          });
+          added++;
+        });
+        if (!added) return;
+      } else {
+        const amount = Number(txAmountInput.value);
+        const note = document.getElementById("txNote").value.trim();
+        if (!amount || amount <= 0) return;
+
+        transactions.unshift({
+          id: makeId(),
+          type: "income",
+          amount,
+          category: txCategory,
+          note: note || null,
+          date,
+          created_at: Date.now()
+        });
+      }
 
       closeModal("txModal");
       renderAll();
