@@ -85,6 +85,12 @@
       border-color: var(--accent);
     }
 
+    .input-sm {
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 7px;
+    }
+
     .btn-primary {
       background: var(--accent);
       color: #fff;
@@ -182,7 +188,7 @@
     }
 
     .container {
-      max-width: 1160px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -234,6 +240,12 @@
       align-items: start;
     }
 
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -247,6 +259,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     .panel-title {
@@ -255,6 +268,77 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .day-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .day-cat-row {
+      display: grid;
+      grid-template-columns: 135px 115px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .day-cat-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-existing {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .day-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .day-total-box {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .day-total-box b {
+      color: #f87171;
+      font-size: 15px;
     }
 
     .stash-card {
@@ -380,7 +464,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 360px;
+      max-height: 440px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -541,7 +625,7 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 13px;
-      padding: 24px 12px;
+      padding: 20px 12px;
       border: 1px dashed var(--border);
       border-radius: 8px;
     }
@@ -675,12 +759,21 @@
       margin-top: 16px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 980px) {
       .hud-grid {
         grid-template-columns: repeat(2, 1fr);
       }
       .main-grid {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .day-cat-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .day-existing {
+        text-align: left;
       }
     }
 
@@ -737,24 +830,55 @@
     </section>
 
     <div class="main-grid">
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">🎯 Накопления и квесты</h2>
-          <button id="openGoalModalBtn2" type="button" class="btn-secondary">+ Новый</button>
-        </div>
-
-        <div class="stash-card">
-          <div class="stash-top">
-            <div class="stash-title">🏦 Накопленные</div>
-            <span class="stash-badge">Без цели</span>
+      <div class="left-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">🗓️ Траты за день</h2>
+            <button id="clearDayInputsBtn" type="button" class="btn-secondary">Очистить поля</button>
           </div>
-          <div id="stashCardAmount" class="stash-amount">0</div>
-          <div class="stash-sub">Просто отложенные деньги на будущее — отдельно от свободного кошелька и квестов.</div>
-          <div id="stashCardActions" class="quest-actions"></div>
-        </div>
 
-        <div id="questsList" class="quest-list"></div>
-      </section>
+          <div class="day-toolbar">
+            <div class="day-nav">
+              <button id="prevDayBtn" type="button" class="btn-secondary">◀</button>
+              <input id="daySheetDate" type="date" class="input input-sm" style="width:auto;" />
+              <button id="nextDayBtn" type="button" class="btn-secondary">▶</button>
+            </div>
+            <div class="day-nav">
+              <button id="yesterdayBtn" type="button" class="btn-secondary">Вчера</button>
+              <button id="todayBtn" type="button" class="btn-secondary">Сегодня</button>
+            </div>
+          </div>
+
+          <form id="daySheetForm">
+            <div id="dayCategoryRows" class="day-grid"></div>
+            <div class="day-footer">
+              <div class="day-total-box">
+                К записи за день: <b id="dayBatchTotal">0</b>
+              </div>
+              <button type="submit" id="saveDaySheetBtn" class="btn-primary">Сохранить день</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">🎯 Накопления и квесты</h2>
+            <button id="openGoalModalBtn2" type="button" class="btn-secondary">+ Новый</button>
+          </div>
+
+          <div class="stash-card">
+            <div class="stash-top">
+              <div class="stash-title">🏦 Накопленные</div>
+              <span class="stash-badge">Без цели</span>
+            </div>
+            <div id="stashCardAmount" class="stash-amount">0</div>
+            <div class="stash-sub">Просто отложенные деньги на будущее — отдельно от свободного кошелька и квестов.</div>
+            <div id="stashCardActions" class="quest-actions"></div>
+          </div>
+
+          <div id="questsList" class="quest-list"></div>
+        </section>
+      </div>
 
       <section class="panel">
         <div class="panel-head">
@@ -791,7 +915,7 @@
     </div>
   </main>
 
-  <button id="openTxModalBtn" type="button" class="fab" title="Добавить доход или трату">+</button>
+  <button id="openTxModalBtn" type="button" class="fab" title="Добавить доход или разовую запись">+</button>
 
   <div id="txModal" class="modal-backdrop">
     <div class="modal">
@@ -893,6 +1017,7 @@
     let stashAmount = 0;
     let selectedMonth = new Date();
     selectedMonth.setDate(1);
+    let selectedDayISO = todayISO();
 
     let txType = "expense";
     let txCategory = EXPENSE_CATEGORIES[0];
@@ -914,13 +1039,23 @@
       return `${y}-${m}`;
     };
 
-    const todayISO = () => {
-      const d = new Date();
+    function formatISO(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
-    };
+    }
+
+    function todayISO() {
+      return formatISO(new Date());
+    }
+
+    function shiftISO(isoStr, deltaDays) {
+      const parts = String(isoStr || todayISO()).split("-");
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      d.setDate(d.getDate() + deltaDays);
+      return formatISO(d);
+    }
 
     function sanitizeUrl(raw) {
       const val = String(raw || "").trim();
@@ -1054,10 +1189,133 @@
 
     function renderAll() {
       renderHUD();
+      renderDaySheet();
       renderStash();
       renderQuests();
       renderMonthStats();
     }
+
+    function renderDaySheet() {
+      const dateInput = document.getElementById("daySheetDate");
+      dateInput.value = selectedDayISO;
+
+      const dayExpensesByCat = {};
+      transactions
+        .filter((t) => t.type === "expense" && String(t.date) === selectedDayISO)
+        .forEach((t) => {
+          dayExpensesByCat[t.category] = (dayExpensesByCat[t.category] || 0) + Number(t.amount);
+        });
+
+      const wrap = document.getElementById("dayCategoryRows");
+      wrap.innerHTML = EXPENSE_CATEGORIES.map((cat, idx) => {
+        const already = dayExpensesByCat[cat] || 0;
+        return `
+          <div class="day-cat-row">
+            <div class="day-cat-name">${escapeHtml(cat)}</div>
+            <input
+              type="number"
+              step="any"
+              min="0.01"
+              class="input input-sm day-amt-input"
+              data-cat="${escapeHtml(cat)}"
+              placeholder="Сумма"
+              inputmode="decimal"
+            />
+            <input
+              type="text"
+              class="input input-sm day-note-input"
+              data-cat="${escapeHtml(cat)}"
+              placeholder="Заметка..."
+            />
+            <div class="day-existing">${already > 0 ? `Уже: <b>${fmt(already)}</b>` : "—"}</div>
+          </div>
+        `;
+      }).join("");
+
+      updateDayBatchTotal();
+    }
+
+    function updateDayBatchTotal() {
+      let sum = 0;
+      document.querySelectorAll(".day-amt-input").forEach((inp) => {
+        const val = Number(inp.value);
+        if (val > 0) sum += val;
+      });
+      document.getElementById("dayBatchTotal").textContent = fmt(sum);
+    }
+
+    document.getElementById("dayCategoryRows").addEventListener("input", (e) => {
+      if (e.target.classList.contains("day-amt-input")) {
+        updateDayBatchTotal();
+      }
+    });
+
+    function setSelectedDay(newISO) {
+      selectedDayISO = newISO || todayISO();
+      const parts = selectedDayISO.split("-");
+      if (parts.length === 3) {
+        selectedMonth = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      }
+      renderDaySheet();
+      renderMonthStats();
+    }
+
+    document.getElementById("daySheetDate").addEventListener("change", (e) => {
+      if (e.target.value) setSelectedDay(e.target.value);
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      setSelectedDay(shiftISO(selectedDayISO, -1));
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      setSelectedDay(shiftISO(selectedDayISO, 1));
+    });
+
+    document.getElementById("yesterdayBtn").addEventListener("click", () => {
+      setSelectedDay(shiftISO(todayISO(), -1));
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      setSelectedDay(todayISO());
+    });
+
+    document.getElementById("clearDayInputsBtn").addEventListener("click", () => {
+      document.querySelectorAll(".day-amt-input").forEach((i) => (i.value = ""));
+      document.querySelectorAll(".day-note-input").forEach((i) => (i.value = ""));
+      updateDayBatchTotal();
+    });
+
+    document.getElementById("daySheetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amtInputs = document.querySelectorAll(".day-amt-input");
+      let addedCount = 0;
+
+      amtInputs.forEach((amtInp) => {
+        const amount = Number(amtInp.value);
+        if (!amount || amount <= 0) return;
+
+        const cat = amtInp.dataset.cat;
+        const noteInp = document.querySelector(`.day-note-input[data-cat="${CSS.escape(cat)}"]`);
+        const note = noteInp ? noteInp.value.trim() : "";
+
+        transactions.unshift({
+          id: makeId(),
+          type: "expense",
+          amount,
+          category: cat,
+          note: note || null,
+          date: selectedDayISO,
+          created_at: Date.now() + addedCount
+        });
+        addedCount++;
+      });
+
+      if (!addedCount) return;
+
+      renderAll();
+      saveAll();
+    });
 
     function renderHUD() {
       const totalIncome = transactions
@@ -1264,7 +1522,7 @@
 
     document.getElementById("openTxModalBtn").addEventListener("click", () => {
       document.getElementById("txForm").reset();
-      document.getElementById("txDate").value = todayISO();
+      document.getElementById("txDate").value = selectedDayISO;
       setTxType("expense");
       openModal("txModal");
       setTimeout(() => document.getElementById("txAmount").focus(), 50);
@@ -1303,146 +1561,4 @@
 
     document.getElementById("goalForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const title = document.getElementById("goalTitle").value.trim();
-      const target_amount = Number(document.getElementById("goalTarget").value);
-      const url = sanitizeUrl(document.getElementById("goalUrl").value);
-      if (!title || target_amount <= 0) return;
-
-      goals.push({
-        id: makeId(),
-        title,
-        target_amount,
-        saved_amount: 0,
-        url: url || null,
-        is_completed: false,
-        created_at: Date.now()
-      });
-
-      closeModal("goalModal");
-      renderAll();
-      saveAll();
-    });
-
-    function openStashAlloc(mode) {
-      allocState = { target: "stash", goalId: null, mode };
-      document.getElementById("allocForm").reset();
-      document.getElementById("allocModalTitle").textContent =
-        mode === "deposit" ? "Вкинуть в накопленные" : "Вернуть из накопленных";
-      document.getElementById("allocHint").textContent =
-        mode === "deposit"
-          ? `Сейчас в накопленных: ${fmt(stashAmount)} (деньги перенесутся из свободного баланса)`
-          : `Доступно для возврата в свободный баланс: ${fmt(stashAmount)}`;
-      openModal("allocModal");
-      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
-    }
-
-    function openAlloc(goalId, mode) {
-      const goal = goals.find((g) => g.id === goalId);
-      if (!goal) return;
-      allocState = { target: "goal", goalId, mode };
-      document.getElementById("allocForm").reset();
-      document.getElementById("allocModalTitle").textContent =
-        mode === "deposit" ? `Вкинуть в «${goal.title}»` : `Вернуть из «${goal.title}»`;
-      document.getElementById("allocHint").textContent =
-        mode === "deposit"
-          ? `Сейчас в квесте: ${fmt(goal.saved_amount)} из ${fmt(goal.target_amount)}`
-          : `Доступно для возврата в свободный баланс: ${fmt(goal.saved_amount)}`;
-      openModal("allocModal");
-      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
-    }
-
-    document.getElementById("allocForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const amount = Number(document.getElementById("allocAmount").value);
-      if (!amount || amount <= 0) return;
-
-      if (allocState.target === "stash") {
-        if (allocState.mode === "deposit") {
-          stashAmount += amount;
-        } else {
-          if (amount > stashAmount) {
-            alert("Нельзя вернуть больше, чем лежит в накопленных.");
-            return;
-          }
-          stashAmount -= amount;
-        }
-      } else {
-        const goal = goals.find((g) => g.id === allocState.goalId);
-        if (!goal) return;
-
-        const currentSaved = Number(goal.saved_amount) || 0;
-        if (allocState.mode === "deposit") {
-          goal.saved_amount = currentSaved + amount;
-        } else {
-          if (amount > currentSaved) {
-            alert("Нельзя вернуть больше, чем уже лежит в квесте.");
-            return;
-          }
-          goal.saved_amount = currentSaved - amount;
-        }
-      }
-
-      closeModal("allocModal");
-      renderAll();
-      saveAll();
-    });
-
-    function completeQuest(goalId) {
-      const goal = goals.find((g) => g.id === goalId);
-      if (!goal) return;
-
-      const spentAmount = Number(goal.saved_amount) || Number(goal.target_amount);
-      transactions.unshift({
-        id: makeId(),
-        type: "expense",
-        amount: spentAmount,
-        category: "Шмотки/Техника",
-        note: `Выполнен квест: ${goal.title}`,
-        date: todayISO(),
-        created_at: Date.now()
-      });
-
-      goal.is_completed = true;
-      renderAll();
-      saveAll();
-    }
-
-    function deleteQuest(goalId) {
-      goals = goals.filter((g) => g.id !== goalId);
-      renderAll();
-      saveAll();
-    }
-
-    function deleteTx(id) {
-      transactions = transactions.filter((t) => t.id !== id);
-      renderAll();
-      saveAll();
-    }
-
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const action = btn.dataset.action;
-      const id = btn.dataset.id;
-
-      if (action === "stash-deposit") openStashAlloc("deposit");
-      else if (action === "stash-withdraw") openStashAlloc("withdraw");
-      else if (action === "goal-deposit" && id) openAlloc(id, "deposit");
-      else if (action === "goal-withdraw" && id) openAlloc(id, "withdraw");
-      else if (action === "goal-complete" && id) completeQuest(id);
-      else if (action === "goal-delete" && id) deleteQuest(id);
-      else if (action === "tx-delete" && id) deleteTx(id);
-    });
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    loadFromCloud();
-  </script>
-</body>
-</html>
+      const title = document.getElementById("
