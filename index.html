@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuestFinance // Cloud Vault</title>
+  <title>QuestFinance // Supabase Vault</title>
   <style>
     :root {
       --bg-app: #1e1f22;
@@ -704,7 +704,7 @@
     <div class="brand">
       <span id="syncDot" class="brand-dot"></span>
       <span>QuestFinance</span>
-      <span id="syncStatus" class="sync-status">Облако</span>
+      <span id="syncStatus" class="sync-status">Supabase</span>
     </div>
     <div class="topbar-actions">
       <button id="refreshCloudBtn" type="button" class="btn-secondary" title="Обновить из облака">↻</button>
@@ -881,10 +881,11 @@
   </div>
 
   <script>
-    const JSONBIN_BIN_ID = "6b1268659ae09061bb96ad7a";
-    const JSONBIN_API_KEY = "$2a$10$sLDKOgw6xbGPbQcu.XMH7OAoEohghJSAtjLX1b5eOHphFOnHPg.5C";
+    const SUPABASE_URL = "https://qqlosvpnzhcoqpkjsekx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_vCn1xfulWopbt6jp-2huuQ_M25yonSd";
+    const VAULT_ROW_ID = "main";
 
-    const CACHE_KEY = "questfinance_cloud_backup_v1";
+    const CACHE_KEY = "questfinance_supabase_backup_v1";
     const EXPENSE_CATEGORIES = ["Еда", "Транспорт", "Игры/Досуг", "Шмотки/Техника", "Дом/Быт", "Другое"];
     const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарок", "Другое"];
 
@@ -941,7 +942,7 @@
     }
 
     function isConfigured() {
-      return Boolean(JSONBIN_BIN_ID && JSONBIN_API_KEY);
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
     }
 
     function saveLocalBackup() {
@@ -964,28 +965,37 @@
       return false;
     }
 
+    function supabaseHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+      };
+    }
+
     async function loadFromCloud() {
       const hasBackup = loadLocalBackup();
       if (hasBackup) renderAll();
 
       if (!isConfigured()) {
-        setSyncUI("error", "Укажи BIN_ID и KEY");
+        setSyncUI("error", "Укажи URL и ANON KEY");
         if (!hasBackup) renderAll();
         return;
       }
 
       setSyncUI("syncing", "Синхронизация...");
       try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
-          method: "GET",
-          headers: {
-            "X-Master-Key": JSONBIN_API_KEY,
-            "X-Access-Key": JSONBIN_API_KEY
+        const baseUrl = SUPABASE_URL.replace(/\/+$/, "");
+        const res = await fetch(
+          `${baseUrl}/rest/v1/finance_vault?id=eq.${encodeURIComponent(VAULT_ROW_ID)}&select=data`,
+          {
+            method: "GET",
+            headers: supabaseHeaders()
           }
-        });
+        );
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const record = data.record || {};
+        const rows = await res.json();
+        const record = rows?.[0]?.data || {};
 
         transactions = Array.isArray(record.transactions) ? record.transactions : [];
         goals = Array.isArray(record.goals) ? record.goals : [];
@@ -993,10 +1003,10 @@
 
         saveLocalBackup();
         renderAll();
-        setSyncUI("", "Облако OK");
+        setSyncUI("", "Supabase OK");
       } catch (err) {
-        console.error("Cloud load error:", err);
-        setSyncUI("error", hasBackup ? "Офлайн (кэш)" : "Ошибка облака");
+        console.error("Supabase load error:", err);
+        setSyncUI("error", hasBackup ? "Офлайн (кэш)" : "Ошибка Supabase");
         if (!hasBackup) renderAll();
       }
     }
@@ -1005,7 +1015,7 @@
       saveLocalBackup();
 
       if (!isConfigured()) {
-        setSyncUI("error", "Укажи BIN_ID и KEY");
+        setSyncUI("error", "Укажи URL и ANON KEY");
         return;
       }
 
@@ -1018,23 +1028,23 @@
       setSyncUI("syncing", "Сохранение...");
 
       try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
-          method: "PUT",
+        const baseUrl = SUPABASE_URL.replace(/\/+$/, "");
+        const res = await fetch(`${baseUrl}/rest/v1/finance_vault?on_conflict=id`, {
+          method: "POST",
           headers: {
-            "Content-Type": "application/json",
-            "X-Master-Key": JSONBIN_API_KEY,
-            "X-Access-Key": JSONBIN_API_KEY
+            ...supabaseHeaders(),
+            "Prefer": "resolution=merge-duplicates,return=minimal"
           },
-          body: JSON.stringify({
-            transactions,
-            goals,
-            stashAmount
-          })
+          body: JSON.stringify([{
+            id: VAULT_ROW_ID,
+            data: { transactions, goals, stashAmount },
+            updated_at: new Date().toISOString()
+          }])
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        setSyncUI("", "Сохранено в облаке");
+        setSyncUI("", "Сохранено в Supabase");
       } catch (err) {
-        console.error("Cloud save error:", err);
+        console.error("Supabase save error:", err);
         setSyncUI("error", "Ошибка сохранения");
       } finally {
         isSyncing = false;
