@@ -1561,4 +1561,146 @@
 
     document.getElementById("goalForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const title = document.getElementById("
+      const title = document.getElementById("goalTitle").value.trim();
+      const target_amount = Number(document.getElementById("goalTarget").value);
+      const url = sanitizeUrl(document.getElementById("goalUrl").value);
+      if (!title || target_amount <= 0) return;
+
+      goals.push({
+        id: makeId(),
+        title,
+        target_amount,
+        saved_amount: 0,
+        url: url || null,
+        is_completed: false,
+        created_at: Date.now()
+      });
+
+      closeModal("goalModal");
+      renderAll();
+      saveAll();
+    });
+
+    function openStashAlloc(mode) {
+      allocState = { target: "stash", goalId: null, mode };
+      document.getElementById("allocForm").reset();
+      document.getElementById("allocModalTitle").textContent =
+        mode === "deposit" ? "Вкинуть в накопленные" : "Вернуть из накопленных";
+      document.getElementById("allocHint").textContent =
+        mode === "deposit"
+          ? `Сейчас в накопленных: ${fmt(stashAmount)} (деньги перенесутся из свободного баланса)`
+          : `Доступно для возврата в свободный баланс: ${fmt(stashAmount)}`;
+      openModal("allocModal");
+      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
+    }
+
+    function openAlloc(goalId, mode) {
+      const goal = goals.find((g) => g.id === goalId);
+      if (!goal) return;
+      allocState = { target: "goal", goalId, mode };
+      document.getElementById("allocForm").reset();
+      document.getElementById("allocModalTitle").textContent =
+        mode === "deposit" ? `Вкинуть в «${goal.title}»` : `Вернуть из «${goal.title}»`;
+      document.getElementById("allocHint").textContent =
+        mode === "deposit"
+          ? `Сейчас в квесте: ${fmt(goal.saved_amount)} из ${fmt(goal.target_amount)}`
+          : `Доступно для возврата в свободный баланс: ${fmt(goal.saved_amount)}`;
+      openModal("allocModal");
+      setTimeout(() => document.getElementById("allocAmount").focus(), 50);
+    }
+
+    document.getElementById("allocForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("allocAmount").value);
+      if (!amount || amount <= 0) return;
+
+      if (allocState.target === "stash") {
+        if (allocState.mode === "deposit") {
+          stashAmount += amount;
+        } else {
+          if (amount > stashAmount) {
+            alert("Нельзя вернуть больше, чем лежит в накопленных.");
+            return;
+          }
+          stashAmount -= amount;
+        }
+      } else {
+        const goal = goals.find((g) => g.id === allocState.goalId);
+        if (!goal) return;
+
+        const currentSaved = Number(goal.saved_amount) || 0;
+        if (allocState.mode === "deposit") {
+          goal.saved_amount = currentSaved + amount;
+        } else {
+          if (amount > currentSaved) {
+            alert("Нельзя вернуть больше, чем уже лежит в квесте.");
+            return;
+          }
+          goal.saved_amount = currentSaved - amount;
+        }
+      }
+
+      closeModal("allocModal");
+      renderAll();
+      saveAll();
+    });
+
+    function completeQuest(goalId) {
+      const goal = goals.find((g) => g.id === goalId);
+      if (!goal) return;
+
+      const spentAmount = Number(goal.saved_amount) || Number(goal.target_amount);
+      transactions.unshift({
+        id: makeId(),
+        type: "expense",
+        amount: spentAmount,
+        category: "Шмотки/Техника",
+        note: `Выполнен квест: ${goal.title}`,
+        date: todayISO(),
+        created_at: Date.now()
+      });
+
+      goal.is_completed = true;
+      renderAll();
+      saveAll();
+    }
+
+    function deleteQuest(goalId) {
+      goals = goals.filter((g) => g.id !== goalId);
+      renderAll();
+      saveAll();
+    }
+
+    function deleteTx(id) {
+      transactions = transactions.filter((t) => t.id !== id);
+      renderAll();
+      saveAll();
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === "stash-deposit") openStashAlloc("deposit");
+      else if (action === "stash-withdraw") openStashAlloc("withdraw");
+      else if (action === "goal-deposit" && id) openAlloc(id, "deposit");
+      else if (action === "goal-withdraw" && id) openAlloc(id, "withdraw");
+      else if (action === "goal-complete" && id) completeQuest(id);
+      else if (action === "goal-delete" && id) deleteQuest(id);
+      else if (action === "tx-delete" && id) deleteTx(id);
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadFromCloud();
+  </script>
+</body>
+</html>
