@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuestFinance // Discord Vault</title>
+  <title>QuestFinance // Cloud Vault</title>
   <style>
     :root {
       --bg-app: #1e1f22;
@@ -156,6 +156,23 @@
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 10px var(--green);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .brand-dot.syncing {
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .brand-dot.error {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    .sync-status {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
     .topbar-actions {
@@ -685,10 +702,12 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span id="syncDot" class="brand-dot"></span>
       <span>QuestFinance</span>
+      <span id="syncStatus" class="sync-status">Облако</span>
     </div>
     <div class="topbar-actions">
+      <button id="refreshCloudBtn" type="button" class="btn-secondary" title="Обновить из облака">↻</button>
       <button id="openGoalModalBtn" type="button" class="btn-secondary">+ Квест</button>
     </div>
   </header>
@@ -862,10 +881,10 @@
   </div>
 
   <script>
-    const STORAGE_TX_KEY = "questfinance_transactions_v1";
-    const STORAGE_GOALS_KEY = "questfinance_goals_v1";
-    const STORAGE_STASH_KEY = "questfinance_stash_v1";
+    const JSONBIN_BIN_ID = "6b1268659ae09061bb96ad7a";
+    const JSONBIN_API_KEY = "$2a$10$sLDKOgw6xbGPbQcu.XMH7OAoEohghJSAtjLX1b5eOHphFOnHPg.5C";
 
+    const CACHE_KEY = "questfinance_cloud_backup_v1";
     const EXPENSE_CATEGORIES = ["Еда", "Транспорт", "Игры/Досуг", "Шмотки/Техника", "Дом/Быт", "Другое"];
     const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарок", "Другое"];
 
@@ -878,6 +897,8 @@
     let txType = "expense";
     let txCategory = EXPENSE_CATEGORIES[0];
     let allocState = { target: "goal", goalId: null, mode: "deposit" };
+    let isSyncing = false;
+    let pendingSync = false;
 
     const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -912,23 +933,116 @@
       return "";
     }
 
-    function saveLocal() {
-      localStorage.setItem(STORAGE_TX_KEY, JSON.stringify(transactions));
-      localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(goals));
-      localStorage.setItem(STORAGE_STASH_KEY, String(stashAmount));
+    function setSyncUI(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncStatus");
+      dot.className = "brand-dot" + (state ? " " + state : "");
+      label.textContent = text;
     }
 
-    function loadAllData() {
+    function isConfigured() {
+      return Boolean(JSONBIN_BIN_ID && JSONBIN_API_KEY);
+    }
+
+    function saveLocalBackup() {
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({ transactions, goals, stashAmount, updatedAt: Date.now() })
+      );
+    }
+
+    function loadLocalBackup() {
       try {
-        transactions = JSON.parse(localStorage.getItem(STORAGE_TX_KEY) || "[]");
-        goals = JSON.parse(localStorage.getItem(STORAGE_GOALS_KEY) || "[]");
-        stashAmount = Number(localStorage.getItem(STORAGE_STASH_KEY)) || 0;
-      } catch {
-        transactions = [];
-        goals = [];
-        stashAmount = 0;
+        const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (raw && typeof raw === "object") {
+          transactions = Array.isArray(raw.transactions) ? raw.transactions : [];
+          goals = Array.isArray(raw.goals) ? raw.goals : [];
+          stashAmount = Number(raw.stashAmount) || 0;
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    async function loadFromCloud() {
+      const hasBackup = loadLocalBackup();
+      if (hasBackup) renderAll();
+
+      if (!isConfigured()) {
+        setSyncUI("error", "Укажи BIN_ID и KEY");
+        if (!hasBackup) renderAll();
+        return;
       }
-      renderAll();
+
+      setSyncUI("syncing", "Синхронизация...");
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+          method: "GET",
+          headers: {
+            "X-Master-Key": JSONBIN_API_KEY,
+            "X-Access-Key": JSONBIN_API_KEY
+          }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const record = data.record || {};
+
+        transactions = Array.isArray(record.transactions) ? record.transactions : [];
+        goals = Array.isArray(record.goals) ? record.goals : [];
+        stashAmount = Number(record.stashAmount) || 0;
+
+        saveLocalBackup();
+        renderAll();
+        setSyncUI("", "Облако OK");
+      } catch (err) {
+        console.error("Cloud load error:", err);
+        setSyncUI("error", hasBackup ? "Офлайн (кэш)" : "Ошибка облака");
+        if (!hasBackup) renderAll();
+      }
+    }
+
+    async function saveAll() {
+      saveLocalBackup();
+
+      if (!isConfigured()) {
+        setSyncUI("error", "Укажи BIN_ID и KEY");
+        return;
+      }
+
+      if (isSyncing) {
+        pendingSync = true;
+        return;
+      }
+
+      isSyncing = true;
+      setSyncUI("syncing", "Сохранение...");
+
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_API_KEY,
+            "X-Access-Key": JSONBIN_API_KEY
+          },
+          body: JSON.stringify({
+            transactions,
+            goals,
+            stashAmount
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setSyncUI("", "Сохранено в облаке");
+      } catch (err) {
+        console.error("Cloud save error:", err);
+        setSyncUI("error", "Ошибка сохранения");
+      } finally {
+        isSyncing = false;
+        if (pendingSync) {
+          pendingSync = false;
+          saveAll();
+        }
+      }
     }
 
     function renderAll() {
@@ -1086,6 +1200,8 @@
       }
     }
 
+    document.getElementById("refreshCloudBtn").addEventListener("click", loadFromCloud);
+
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       selectedMonth.setMonth(selectedMonth.getMonth() - 1);
       renderMonthStats();
@@ -1164,9 +1280,9 @@
         created_at: Date.now()
       });
 
-      saveLocal();
       closeModal("txModal");
       renderAll();
+      saveAll();
     });
 
     const openGoalHandler = () => {
@@ -1195,9 +1311,9 @@
         created_at: Date.now()
       });
 
-      saveLocal();
       closeModal("goalModal");
       renderAll();
+      saveAll();
     });
 
     function openStashAlloc(mode) {
@@ -1259,9 +1375,9 @@
         }
       }
 
-      saveLocal();
       closeModal("allocModal");
       renderAll();
+      saveAll();
     });
 
     function completeQuest(goalId) {
@@ -1280,20 +1396,20 @@
       });
 
       goal.is_completed = true;
-      saveLocal();
       renderAll();
+      saveAll();
     }
 
     function deleteQuest(goalId) {
       goals = goals.filter((g) => g.id !== goalId);
-      saveLocal();
       renderAll();
+      saveAll();
     }
 
     function deleteTx(id) {
       transactions = transactions.filter((t) => t.id !== id);
-      saveLocal();
       renderAll();
+      saveAll();
     }
 
     document.addEventListener("click", (e) => {
@@ -1319,7 +1435,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    loadAllData();
+    loadFromCloud();
   </script>
 </body>
 </html>
